@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitLab Track Mode</title>
+  <style>
+    :root{
+      --bg:#08090b;
+      --side:#090a0c;
+      --panel:#111214;
+      --panel2:#151619;
+      --line:#292c31;
+      --orange:#ef5b2a;
+      --orange2:#ff6b35;
+      --red:#c9362b;
+      --muted:#92959b;
+      --green:#84c86b;
+      --text:#f5f5f6;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:#050608;
+      color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    .app{
+      display:grid;
+      grid-template-columns:clamp(180px,12vw,250px) minmax(0,1fr);
+      gap:clamp(10px,1vw,18px);
+      min-height:100vh;
+      padding:clamp(10px,1vw,18px);
+      background:linear-gradient(145deg,#07080a,#0d0e10);
+    }
+    .side{
+      background:linear-gradient(180deg,#08090b,#0b0c0e);
+      border:1px solid #2b2d31;
+      border-radius:13px;
+      padding:clamp(10px,.8vw,16px);
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      min-width:0;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:5px 2px 10px;
+      border-bottom:1px solid #26282d;
+    }
+    .brandLogo{
+      width:clamp(40px,2.8vw,54px);
+      height:clamp(40px,2.8vw,54px);
+      border-radius:50%;
+      border:2px solid var(--orange);
+      background:radial-gradient(circle,#2a110b,#09090b);
+      display:grid;
+      place-items:center;
+      color:#ff6d37;
+      font-size:20px;
+      font-weight:950;
+      box-shadow:0 0 16px rgba(239,91,42,.18);
+    }
+    .brand b{font-size:clamp(15px,1vw,21px);letter-spacing:.06em}
+    .brand small{
+      display:block;
+      color:#ff7040;
+      font-size:clamp(8px,.55vw,12px);
+      letter-spacing:.14em;
+      margin-top:1px;
+    }
+    .nav{display:grid;gap:2px}
+    .nav button{
+      width:100%;
+      min-height:clamp(38px,2.7vw,50px);
+      border:1px solid transparent;
+      background:transparent;
+      color:#b8bac0;
+      border-radius:8px;
+      padding:8px 8px;
+      text-align:left;
+      font-size:clamp(10px,.72vw,15px);
+      font-weight:800;
+      cursor:pointer;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .nav button:hover,.nav button.active{
+      background:linear-gradient(90deg,#c93d20,#ef5b2a);
+      border-color:#ff6a36;
+      color:#fff;
+      box-shadow:inset 0 0 15px rgba(255,135,85,.14);
+    }
+    .modeCard{
+      margin-top:auto;
+      border:1px solid #73301f;
+      background:radial-gradient(circle at 90% 0%,rgba(239,91,42,.18),transparent 38%),#100b09;
+      border-radius:10px;
+      padding:10px;
+    }
+    .modeCard small{
+      display:block;
+      text-align:center;
+      color:#ff7040;
+      font-size:8px;
+      font-weight:900;
+      letter-spacing:.1em;
+    }
+    .toggle{
+      width:70px;
+      height:27px;
+      margin:8px auto;
+      border-radius:999px;
+      background:linear-gradient(90deg,#d74223,#ef5b2a);
+      border:1px solid #ff7040;
+      position:relative;
+    }
+    .toggle:after{
+      content:'';
+      position:absolute;
+      width:19px;
+      height:19px;
+      border-radius:50%;
+      right:4px;
+      top:3px;
+      background:#ff9b63;
+    }
+    .modeCard b{
+      display:block;
+      text-align:center;
+      color:#ff7040;
+      font-size:9px;
+    }
+    .main{min-width:0}
+    .top{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:10px;
+      align-items:center;
+      padding:2px 2px 10px;
+      border-bottom:1px solid #3c241c;
+      margin-bottom:10px;
+      background:linear-gradient(90deg,rgba(239,91,42,.07),transparent 46%);
+    }
+    h2{font-size:clamp(20px,1.55vw,32px);margin:0;font-weight:950;letter-spacing:-.03em}
+    .subtitle{font-size:clamp(10px,.72vw,15px);color:#a9acb1;margin-top:3px}
+    .quote{font-size:clamp(10px,.72vw,15px);color:#ff7040;font-style:italic;margin-top:5px}
+    .timeGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .timeCard{
+      min-width:clamp(92px,6vw,140px);
+      background:linear-gradient(145deg,#1b120e,#111214);
+      border:1px solid #69311f;
+      border-radius:9px;
+      padding:7px 8px;
+      text-align:center;
+    }
+    .timeCard small{
+      display:block;
+      color:#ff7547;
+      font-size:7px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .timeCard strong{display:block;font-size:clamp(13px,1vw,20px);margin-top:2px}
+    .page{display:none}
+    .page.active{display:block}
+    .hero{
+      background:radial-gradient(circle at 86% 20%,rgba(239,91,42,.26),transparent 32%),linear-gradient(145deg,#1c120e,#111214);
+      border:1px solid #68301f;
+      border-radius:12px;
+      padding:clamp(14px,1vw,22px);
+      margin-bottom:9px;
+    }
+    .hero small{
+      font-size:8px;
+      color:#ff7547;
+      font-weight:900;
+      letter-spacing:.12em;
+    }
+    .hero h3{font-size:clamp(18px,1.35vw,27px);margin:4px 0 5px}
+    .hero p{font-size:clamp(10px,.72vw,15px);color:#a3a6ac;margin:0;max-width:580px}
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:clamp(7px,.65vw,12px);
+      margin-bottom:clamp(9px,.7vw,14px);
+    }
+    .stat,.panel{
+      background:linear-gradient(145deg,#151619,#101113);
+      border:1px solid #322a26;
+      border-radius:10px;
+    }
+    .stat{
+      padding:clamp(9px,.8vw,16px);
+      border-top-color:#753422;
+    }
+    .stat small{
+      display:block;
+      color:#858990;
+      font-size:7px;
+      text-transform:uppercase;
+      letter-spacing:.07em;
+    }
+    .stat strong{display:block;font-size:clamp(18px,1.35vw,28px);margin-top:2px}
+    .stat em{
+      display:block;
+      color:#ff7040;
+      font-size:7px;
+      font-style:normal;
+      margin-top:2px;
+    }
+    .dash{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(280px,1fr));
+      gap:clamp(8px,.7vw,14px);
+    }
+    .panel{padding:clamp(10px,.8vw,16px);min-width:0}
+    .panel.orange{
+      background:radial-gradient(circle at 90% 0%,rgba(239,91,42,.13),transparent 34%),linear-gradient(145deg,#19120f,#101113);
+      border-color:#60301f;
+    }
+    .panel h3{
+      font-size:clamp(10px,.75vw,15px);
+      color:#ff7040;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      margin:0 0 8px;
+      display:flex;
+      justify-content:space-between;
+      gap:6px;
+    }
+    .panel h3 span{
+      font-size:7px;
+      color:#c1c3c8;
+      text-transform:none;
+    }
+    .quick{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:6px;
+    }
+    .quick button{
+      min-height:clamp(49px,3.5vw,68px);
+      border:1px solid #4d2a21;
+      background:linear-gradient(145deg,#1a110d,#111214);
+      border-radius:8px;
+      color:#eee;
+      padding:7px 4px;
+      font-size:clamp(8px,.6vw,12px);
+      cursor:pointer;
+    }
+    .quick button:hover{border-color:#ef5b2a;background:#20120d}
+    .workCard,.list{
+      background:#0f1012;
+      border:1px solid #362820;
+      border-radius:8px;
+      padding:8px;
+      margin-bottom:6px;
+    }
+    .workCard strong,.list strong{font-size:clamp(9px,.68vw,14px)}
+    .meta{font-size:clamp(8px,.58vw,12px);color:#8c9096;margin-top:3px}
+    .calendar{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:3px;
+    }
+    .calendar span{
+      height:clamp(25px,1.8vw,36px);
+      border:1px solid #292c30;
+      border-radius:4px;
+      display:grid;
+      place-items:center;
+      font-size:clamp(8px,.56vw,12px);
+      color:#8e9196;
+    }
+    .calendar .hit{background:#1b100c;border-color:#6b2f1f;color:#ff7848}
+    .calendar .today{
+      background:linear-gradient(135deg,#d84422,#f16330);
+      border-color:#ff6c37;
+      color:white;
+    }
+    .goal{margin:7px 0}
+    .goalTop{display:flex;justify-content:space-between;font-size:8px}
+    .track{
+      height:5px;
+      background:#292c30;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:4px;
+    }
+    .track span{
+      display:block;
+      height:100%;
+      background:linear-gradient(90deg,#c9362b,#ff6935);
+    }
+    .gaugeWrap{
+      display:grid;
+      grid-template-columns:clamp(82px,6vw,120px) 1fr;
+      gap:8px;
+      align-items:center;
+    }
+    .gauge{
+      width:clamp(78px,5.5vw,112px);
+      height:clamp(78px,5.5vw,112px);
+      border-radius:50%;
+      background:conic-gradient(var(--orange) 0 0%,#292c30 0);
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+    .gauge:after{
+      content:'';
+      position:absolute;
+      width:clamp(56px,4vw,80px);
+      height:clamp(56px,4vw,80px);
+      border-radius:50%;
+      background:#121316;
+    }
+    .gauge strong{z-index:1;font-size:clamp(17px,1.2vw,25px)}
+    .field{margin-bottom:9px}
+    label{
+      display:block;
+      font-size:clamp(9px,.62vw,13px);
+      color:#a1a4aa;
+      font-weight:800;
+      margin-bottom:4px;
+    }
+    input,select,textarea{
+      width:100%;
+      background:#0d0e10;
+      color:#fff;
+      border:1px solid #35383d;
+      border-radius:7px;
+      padding:clamp(9px,.65vw,13px);
+      font-size:clamp(16px,.9vw,18px);
+      outline:none;
+    }
+    textarea{resize:vertical;min-height:68px}
+    .helper{font-size:7px;color:#85888e;margin-top:4px}
+    .helper b{color:#ff8b67}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .btn{
+      border:0;
+      border-radius:8px;
+      background:linear-gradient(135deg,#ef5b2a,#c9362b);
+      color:#fff;
+      padding:8px 11px;
+      font-size:clamp(10px,.68vw,14px);
+      font-weight:900;
+      cursor:pointer;
+      min-height:38px;
+    }
+    .btn.secondary{
+      background:#202226;
+      border:1px solid #3a3d42;
+      color:#ddd;
+    }
+    .actions{display:flex;gap:7px;flex-wrap:wrap}
+    .msg{font-size:8px;color:#ff9976;min-height:11px;margin-top:5px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:6px;border-bottom:1px solid #272a2e;font-size:clamp(9px,.6vw,13px);text-align:left}
+    th{font-size:7px;color:#7d8086;text-transform:uppercase}
+    .badge{
+      display:inline-block;
+      border:1px solid #4b2b22;
+      background:#20130f;
+      color:#ff7445;
+      border-radius:999px;
+      padding:3px 5px;
+      font-size:7px;
+      font-weight:850;
+    }
+    .check{
+      display:grid;
+      grid-template-columns:20px minmax(0,1fr) 28px;
+      gap:7px;
+      align-items:center;
+      background:#0f1012;
+      border:1px solid #2a2d31;
+      border-radius:7px;
+      padding:7px;
+      margin-bottom:5px;
+    }
+    .check input{width:17px;height:17px;accent-color:#ef5b2a}
+    .check span{font-size:8px}
+    .delete{
+      width:26px;
+      height:26px;
+      border-radius:6px;
+      border:1px solid #3a3d42;
+      background:#18191c;
+      color:#aaa;
+      cursor:pointer;
+    }
+    .weather{
+      margin-top:10px;
+      background:linear-gradient(90deg,#161719,#1c120e);
+      border:1px solid #61301f;
+      border-radius:10px;
+      padding:9px 11px;
+      display:grid;
+      grid-template-columns:1fr auto auto auto;
+      gap:11px;
+      align-items:center;
+    }
+    .weather strong{font-size:clamp(9px,.68vw,14px)}
+    .weather span{display:block;font-size:7px;color:#8f9298;margin-top:2px}
+    .weatherBig{font-size:16px;font-weight:950;color:#ff7040}
+    .weatherMini{font-size:8px;color:#ddd;text-align:right}
+    .warning{font-size:7px;color:#ff9d76;text-align:right;max-width:140px}
+    .road{display:flex;gap:7px;padding:8px 0;border-bottom:1px solid #26292d}
+    .road i{
+      width:16px;height:16px;border-radius:4px;border:1px solid #46494f;
+      display:grid;place-items:center;font-style:normal;font-size:8px
+    }
+    .road.done i{background:#552015;border-color:#ef5b2a}
+    .road b{font-size:clamp(9px,.68vw,14px)}
+    .road p{font-size:7px;color:#85888e;margin:2px 0 0}
+
+
+    /* Larger roadmap-feature pages */
+    #load .panel,
+    #checklist .panel{
+      padding:clamp(18px,1.35vw,28px);
+    }
+    #load .panel h3,
+    #checklist .panel h3{
+      font-size:clamp(16px,1.05vw,22px);
+      margin-bottom:clamp(14px,1vw,20px);
+    }
+    #load .subtitle,
+    #load .helper,
+    #checklist .subtitle,
+    #checklist .helper,
+    #checklist label{
+      font-size:clamp(12px,.78vw,16px);
+      line-height:1.5;
+    }
+    #load .gaugeWrap{
+      grid-template-columns:clamp(130px,9vw,180px) 1fr;
+      gap:clamp(18px,1.4vw,30px);
+    }
+    #load .gauge{
+      width:clamp(125px,8vw,170px);
+      height:clamp(125px,8vw,170px);
+    }
+    #load .gauge:after{
+      width:clamp(90px,5.8vw,123px);
+      height:clamp(90px,5.8vw,123px);
+    }
+    #load .gauge strong{
+      font-size:clamp(27px,1.8vw,38px);
+    }
+    .loadDayCard{
+      display:grid;
+      grid-template-columns:minmax(120px,.7fr) minmax(240px,2.4fr) minmax(70px,.45fr);
+      gap:clamp(12px,1vw,20px);
+      align-items:center;
+      padding:clamp(13px,.95vw,18px);
+      margin-bottom:10px;
+      border:1px solid #3a2b25;
+      background:linear-gradient(90deg,#151619,#19110e);
+      border-radius:10px;
+    }
+    .loadDayCard .dayName{
+      font-size:clamp(12px,.8vw,16px);
+      font-weight:850;
+      color:#f2f2f4;
+    }
+    .loadDayCard .loadValue{
+      font-size:clamp(14px,.95vw,19px);
+      font-weight:950;
+      color:#ff7040;
+      text-align:right;
+    }
+    .loadDayCard .track{
+      height:clamp(10px,.65vw,14px);
+      margin:0;
+    }
+    #checkList{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+    }
+    #checklist .check{
+      grid-template-columns:34px minmax(0,1fr) 42px;
+      gap:12px;
+      min-height:64px;
+      padding:clamp(13px,.85vw,18px);
+      margin:0;
+      border-color:#3d2b24;
+      background:linear-gradient(145deg,#131416,#18110e);
+    }
+    #checklist .check input{
+      width:26px;
+      height:26px;
+    }
+    #checklist .check span{
+      font-size:clamp(13px,.82vw,17px);
+      font-weight:700;
+    }
+    #checklist .delete{
+      width:38px;
+      height:38px;
+      font-size:19px;
+    }
+    #checklist #checkItem{
+      min-height:50px;
+      font-size:clamp(16px,.9vw,18px);
+    }
+    #checklist #addCheck{
+      min-height:48px;
+      font-size:clamp(12px,.75vw,15px);
+    }
+
+    /* New roadmap features */
+    .featureStats{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+    .featureStat{
+      padding:14px;
+      border:1px solid #3b2a24;
+      border-radius:10px;
+      background:linear-gradient(145deg,#141518,#19110e);
+    }
+    .featureStat small{
+      display:block;
+      color:#96999f;
+      text-transform:uppercase;
+      font-size:clamp(9px,.62vw,12px);
+      letter-spacing:.06em;
+    }
+    .featureStat strong{
+      display:block;
+      margin-top:5px;
+      font-size:clamp(20px,1.35vw,28px);
+      color:#fff;
+    }
+    .featureStat .orangeText{color:#ff7040}
+    .splitCheckpointGrid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:9px;
+      margin:10px 0;
+    }
+    .splitCheckpoint{
+      padding:10px;
+      border-radius:9px;
+      border:1px solid #342b28;
+      background:#101113;
+    }
+    .splitCheckpoint label{
+      font-size:clamp(10px,.68vw,13px);
+    }
+    .splitAnalysisRow{
+      display:grid;
+      grid-template-columns:minmax(90px,.55fr) minmax(180px,2fr) minmax(80px,.5fr);
+      gap:10px;
+      align-items:center;
+      margin:9px 0;
+      font-size:clamp(11px,.72vw,14px);
+    }
+    .recoveryGauge{
+      width:clamp(135px,9vw,185px);
+      height:clamp(135px,9vw,185px);
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      position:relative;
+      background:conic-gradient(#84c86b 0 0%,#292c30 0);
+    }
+    .recoveryGauge:after{
+      content:'';
+      position:absolute;
+      width:70%;
+      height:70%;
+      border-radius:50%;
+      background:#121316;
+    }
+    .recoveryGauge strong{
+      position:relative;
+      z-index:1;
+      font-size:clamp(30px,2vw,42px);
+    }
+    .predictionLearnBox{
+      margin-top:10px;
+      padding:12px;
+      border:1px solid #60301f;
+      border-radius:9px;
+      background:#18110e;
+      color:#ccc;
+      font-size:clamp(10px,.68vw,13px);
+      line-height:1.5;
+    }
+
+    @media(max-width:850px){
+      #checkList{grid-template-columns:1fr}
+      .featureStats{grid-template-columns:1fr}
+      .splitCheckpointGrid{grid-template-columns:1fr 1fr}
+      .loadDayCard{grid-template-columns:100px 1fr 55px}
+    }
+
+
+    .chartBox{
+      border:1px solid #342b27;
+      border-radius:10px;
+      padding:12px;
+      background:#101113;
+      margin-top:10px;
+    }
+    .simpleChart{
+      display:flex;
+      align-items:flex-end;
+      gap:8px;
+      height:180px;
+      padding:14px 6px 26px;
+      border-bottom:1px solid #2c2f34;
+      position:relative;
+    }
+    .chartCol{
+      flex:1;
+      min-width:24px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-end;
+      height:100%;
+      gap:5px;
+    }
+    .chartBar{
+      width:min(42px,80%);
+      min-height:4px;
+      background:linear-gradient(180deg,#ff7548,#c9362b);
+      border-radius:6px 6px 2px 2px;
+    }
+    .chartLabel{
+      font-size:clamp(9px,.62vw,12px);
+      color:#8f9298;
+      white-space:nowrap;
+    }
+    .chartValue{
+      font-size:clamp(9px,.62vw,12px);
+      color:#fff;
+      font-weight:800;
+    }
+    .meetCard{
+      display:grid;
+      grid-template-columns:90px 1fr auto;
+      gap:12px;
+      align-items:center;
+      padding:13px;
+      border:1px solid #3e2a23;
+      background:linear-gradient(145deg,#131416,#19110e);
+      border-radius:10px;
+      margin-bottom:9px;
+    }
+    .meetDate{
+      border:1px solid #6d301f;
+      background:#1a100d;
+      border-radius:9px;
+      padding:9px;
+      text-align:center;
+    }
+    .meetDate small{display:block;color:#ff7040;font-size:10px}
+    .meetDate strong{display:block;font-size:24px}
+    .countdown{
+      text-align:right;
+      color:#ff7040;
+      font-weight:900;
+      font-size:clamp(16px,1vw,22px);
+    }
+    .prFlash{
+      border:1px solid #8c3a21;
+      background:linear-gradient(90deg,#24110c,#161719);
+      color:#ff8a63;
+      padding:10px 12px;
+      border-radius:9px;
+      margin-top:8px;
+      font-size:clamp(11px,.72vw,14px);
+      font-weight:800;
+    }
+    .distributionRow{
+      display:grid;
+      grid-template-columns:120px 1fr 48px;
+      gap:10px;
+      align-items:center;
+      margin:10px 0;
+      font-size:clamp(11px,.72vw,14px);
+    }
+    .compareGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    .compareCard{
+      padding:13px;
+      border:1px solid #352a26;
+      background:#101113;
+      border-radius:10px;
+    }
+    .compareCard h4{
+      margin:0 0 8px;
+      color:#ff7040;
+      font-size:clamp(13px,.85vw,17px);
+    }
+    .intervalBuilderRow{
+      display:grid;
+      grid-template-columns:70px 1fr 1fr 1fr 38px;
+      gap:8px;
+      align-items:center;
+      margin-bottom:8px;
+    }
+    .qualityScore{
+      font-size:clamp(34px,2.4vw,48px);
+      font-weight:950;
+      color:#ff7040;
+    }
+    .accuracyStat{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:9px;
+      margin-bottom:12px;
+    }
+    .accuracyCard{
+      border:1px solid #342a26;
+      background:#101113;
+      border-radius:9px;
+      padding:11px;
+    }
+    .accuracyCard small{
+      display:block;
+      color:#85888e;
+      font-size:clamp(8px,.58vw,11px);
+      text-transform:uppercase;
+    }
+    .accuracyCard strong{
+      display:block;
+      margin-top:4px;
+      font-size:clamp(18px,1.2vw,25px);
+    }
+    @media(max-width:900px){
+      .meetCard{grid-template-columns:74px 1fr}
+      .countdown{grid-column:2;text-align:left}
+      .compareGrid{grid-template-columns:1fr}
+      .intervalBuilderRow{grid-template-columns:55px 1fr 1fr}
+      .intervalBuilderRow .restField{display:none}
+      .accuracyStat{grid-template-columns:1fr 1fr}
+    }
+
+
+.navSearchWrap{padding:3px 0}.navSearch{width:100%;min-height:40px;background:#0f1012;color:#fff;border:1px solid #3d302b;border-radius:8px;padding:8px 10px;font-size:14px}.navGroup{border-top:1px solid #22252a;padding-top:4px}.navGroupToggle{min-height:28px!important;padding:4px 6px!important;background:transparent!important;color:#ff7040!important;border:0!important;font-size:10px!important;letter-spacing:.1em;display:flex;justify-content:space-between}.navGroupItems{display:grid;gap:2px}.navGroup.collapsed .navGroupItems{display:none}.searchHidden{display:none!important}.runtimeError{display:none;margin:0 0 10px;padding:10px;border:1px solid #8d3324;background:#25100c;color:#ff9a78;border-radius:9px;font-size:12px}.dashMeetCard{padding:12px;border:1px solid #71301f;border-radius:9px;background:#18110e}.dashMeetCountdown{font-size:32px;font-weight:950;color:#ff7040;margin:6px 0}.achievementGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.achievementCard{padding:12px;border:1px solid #332a26;border-radius:9px;background:#101113}.achievementCard.unlocked{border-color:#71301f;background:#18110e}.templateButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}@media(max-width:900px){.achievementGrid{grid-template-columns:1fr 1fr}.templateButtons{grid-template-columns:1fr}}
+    @media(min-width:1500px){
+      .app{grid-template-columns:clamp(220px,13vw,280px) minmax(0,1fr)}
+      .main{padding-right:clamp(4px,.5vw,12px)}
+      .stats{grid-template-columns:repeat(5,minmax(180px,1fr))}
+      .dash{grid-template-columns:repeat(3,minmax(320px,1fr))}
+      .panel{min-height:120px}
+      .nav button{padding-left:clamp(10px,.8vw,16px)}
+      .weather{padding:clamp(12px,.8vw,18px)}
+    }
+
+    @media(max-width:760px){
+      .app{grid-template-columns:150px minmax(0,1fr);gap:8px;padding:7px}
+      .brandLogo{width:34px;height:34px;font-size:16px}
+      .brand b{font-size:12px}
+      .brand small{font-size:6px}
+      .nav button{font-size:8px;padding:7px 6px}
+      .stats,.dash,.grid2{grid-template-columns:1fr}
+      .quick{grid-template-columns:1fr 1fr}
+      .weather{grid-template-columns:1fr 1fr}
+      .warning{text-align:left;max-width:none}
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brandLogo">↯</div>
+      <div>
+        <b>SPLITLAB</b>
+        <small>TRACK MODE</small>
+      </div>
+    </div>
+
+    <div class="navSearchWrap"><input id="navSearch" class="navSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></div>
+<nav class="nav" id="sidebarNav">
+<button class="active" data-page="dashboard" data-label="Dashboard">⌂ Dashboard</button>
+<div class="navGroup"><button class="navGroupToggle" type="button">ANALYSIS <span>−</span></button><div class="navGroupItems">
+<button data-page="analytics" data-label="Analytics">⌁ Analytics</button><button data-page="athlete" data-label="Athlete Profile">◎ Athlete Profile</button><button data-page="accuracy" data-label="Prediction Accuracy">◎ Prediction Accuracy</button><button data-page="comparison" data-label="Race Comparison">⇆ Race Comparison</button><button data-page="predictor" data-label="Race Predictor">♧ Race Predictor</button><button data-page="splits" data-label="Race Split Analysis">◫ Race Split Analysis</button></div></div>
+<div class="navGroup"><button class="navGroupToggle" type="button">PLANNING <span>−</span></button><div class="navGroupItems">
+<button data-page="checklist" data-label="Meet Checklist">☑ Meet Checklist</button><button data-page="meets" data-label="Meet Schedule">▣ Meet Schedule</button><button data-page="pacing" data-label="Pacing Generator">⌁ Pacing Generator</button><button data-page="converter" data-label="Race Converter">◉ Race Converter</button><button data-page="raceday" data-label="Race Day">⚑ Race Day</button><button data-page="goals" data-label="Season Goals">▣ Season Goals</button><button data-page="calendar" data-label="Workout Calendar">▦ Workout Calendar</button><button data-page="workcalc" data-label="Workout Calculator">∑ Workout Calculator</button></div></div>
+<div class="navGroup"><button class="navGroupToggle" type="button">PROGRESS <span>−</span></button><div class="navGroupItems">
+<button data-page="achievements" data-label="Achievements">★ Achievements</button><button data-page="history" data-label="Race History">◌ Race History</button><button data-page="prs" data-label="PR Tracker">⇄ PR Tracker</button><button data-page="progress" data-label="Season Progress">↗ Season Progress</button><button data-page="seasonbests" data-label="Season Bests">♜ Season Bests</button></div></div>
+<div class="navGroup"><button class="navGroupToggle" type="button">TRAINING <span>−</span></button><div class="navGroupItems">
+<button data-page="intervalbuilder" data-label="Interval Builder">⏱ Interval Builder</button><button data-page="recovery" data-label="Recovery Score">♡ Recovery Score</button><button data-page="distribution" data-label="Training Distribution">◫ Training Distribution</button><button data-page="load" data-label="Training Load">◔ Training Load</button><button data-page="workouts" data-label="Workout Log">▧ Workout Log</button></div></div>
+<div class="navGroup"><button class="navGroupToggle" type="button">SYSTEM <span>−</span></button><div class="navGroupItems">
+<button data-page="aicoach" data-label="AI Coach">♨ AI Coach</button><button data-page="profile" data-label="Profile">◎ Profile</button><button data-page="roadmap" data-label="Roadmap">✓ Roadmap</button></div></div>
+</nav>
+
+    <div class="modeCard">
+      <small>TRACK MODE</small>
+      <div class="toggle"></div>
+      <b>ON · 100m–3200m</b>
+    </div>
+  </aside>
+
+  <main class="main"><div id="runtimeError" class="runtimeError"></div>
+    <div class="top">
+      <div>
+        <h2 id="pageTitle">Welcome back, Athlete.</h2>
+        <div class="subtitle">Every rep. Every step. Every second counts.</div>
+        <div class="quote" id="quote">Loading today's quote…</div>
+      </div>
+      <div class="timeGrid">
+        <div class="timeCard">
+          <small>Time</small>
+          <strong id="clock">--:--</strong>
+        </div>
+        <div class="timeCard">
+          <small>Date</small>
+          <strong id="date">---</strong>
+        </div>
+      </div>
+    </div>
+
+    <section id="dashboard" class="page active">
+      <div class="hero">
+        <small>SPLITLAB PERFORMANCE</small>
+        <h3>Your Track Command Center</h3>
+        <p>The original SplitLab layout is preserved, with stronger orange/red styling and all major tools kept in the left sidebar.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>Workouts</small><strong id="dWork">0</strong><em>logged</em></div>
+        <div class="stat"><small>Total Miles</small><strong id="dMiles">0.0</strong><em>all sessions</em></div>
+        <div class="stat"><small>PRs</small><strong id="dPr">0</strong><em>events saved</em></div>
+        <div class="stat"><small>7-Day Load</small><strong id="dLoad">0</strong><em id="dLoadText">no data</em></div>
+        <div class="stat"><small>Goals</small><strong id="dGoals">0</strong><em>active</em></div>
+      </div>
+
+      <div class="dash">
+        <div class="panel orange">
+          <h3>Recent Workout <span>Training</span></h3>
+          <div id="recent">
+            <div class="workCard">
+              <strong>No workouts yet</strong>
+              <div class="meta">Use Workout Log to add your first session.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel orange">
+          <h3>Quick Tools <span>Open</span></h3>
+          <div class="quick">
+            <button data-jump="converter">Race Converter</button>
+            <button data-jump="pacing">Pacing</button>
+            <button data-jump="prs">PR Tracker</button>
+            <button data-jump="predictor">Predictor</button>
+            <button data-jump="checklist">Checklist</button>
+            <button data-jump="raceday">Race Day</button>
+          </div>
+        </div>
+
+        <div class="panel orange">
+          <h3>PR Summary <span>Current</span></h3>
+          <table><tbody id="prSummary"><tr><td style="color:#777">No PRs saved.</td></tr></tbody></table>
+        </div>
+
+        <div class="panel">
+          <h3>Workout Calendar <span>This Month</span></h3>
+          <div id="miniCal" class="calendar"></div>
+        </div>
+
+        <div class="panel orange">
+          <h3>Training Load <span>7 Days</span></h3>
+          <div class="gaugeWrap">
+            <div class="gauge" id="gauge"><strong id="gaugeNum">0</strong></div>
+            <div>
+              <div class="subtitle" id="loadAdvice">Log workouts with duration and RPE.</div>
+              <div class="goal">
+                <div class="goalTop"><span>Hard sessions</span><span id="hardPct">0%</span></div>
+                <div class="track"><span id="hardBar" style="width:0%"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel orange">
+          <h3>Current Goals <span>Season</span></h3>
+          <div id="goalPreview"><div class="subtitle">No goals saved yet.</div></div>
+        </div>
+
+        <div class="panel">
+          <h3>Daily Focus <span>Quote</span></h3>
+          <div class="workCard">
+            <strong id="dashQuote">—</strong>
+            <div class="meta">Changes automatically each calendar day.</div>
+          </div>
+        </div>
+
+        <div class="panel orange">
+          <h3>AI Coach <span>Later</span></h3>
+          <div class="workCard">
+            <strong id="coachPreview">Add PRs and workouts to build useful context.</strong>
+            <div class="meta">Real AI connection comes after Firebase.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Race Readiness <span>Prototype</span></h3>
+          <div class="goal">
+            <div class="goalTop"><span>Data completeness</span><span id="dataPct">0%</span></div>
+            <div class="track"><span id="dataBar" style="width:0%"></span></div>
+          </div>
+          <div class="subtitle">Based on PRs, workouts and goals entered.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="converter" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Race Converter</h3>
+          <div class="helper" style="margin-bottom:10px">Riegel starts at <b>1.060</b>. After Analytics learns your personal fatigue exponent from your saved PRs, this converter automatically uses that value instead.</div>
+          <div class="field">
+            <label>Starting event</label>
+            <select id="fromEvent"></select>
+          </div>
+          <div class="field">
+            <label>Race time</label>
+            <input id="convertTime" placeholder="Example: 1:03.4" />
+            <div class="helper">Enter <b>1:03.4</b>, not 103.4.</div>
+          </div>
+          <div class="field">
+            <label>Convert to</label>
+            <select id="toEvent"></select>
+          </div>
+          <button class="btn" id="convertBtn">Generate 4 Results</button>
+          <div class="msg" id="convertMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Results</h3>
+          <div id="convertOut"><div class="subtitle">Enter a race time.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pacing" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Pacing Generator</h3>
+          <div class="field">
+            <label>Event</label>
+            <select id="paceEvent"></select>
+          </div>
+          <div class="field">
+            <label>Goal time</label>
+            <input id="paceTime" placeholder="Example: 4:48.0" />
+            <div class="helper">Use <b>4:48.0</b>, not 448.</div>
+          </div>
+          <div class="field">
+            <label>Strategy</label>
+            <select id="paceStrategy">
+              <option value="even">Regular / Even</option>
+              <option value="negative">Negative Split</option>
+              <option value="positive">Positive Split</option>
+            </select>
+          </div>
+          <button class="btn" id="paceBtn">Generate Splits</button>
+          <div class="msg" id="paceMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Race Splits</h3>
+          <div id="paceOut"><div class="subtitle">Enter a goal time.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="prs" class="page">
+      <div class="panel orange">
+        <h3>PR Tracker</h3>
+        <div class="helper" style="margin-bottom:8px">Example: <b>1:03.4</b>, <b>2:08.6</b>, <b>4:52.2</b>.</div>
+        <table>
+          <thead><tr><th>Event</th><th>PR</th><th>Status</th></tr></thead>
+          <tbody id="prRows"></tbody>
+        </table>
+        <div class="actions" style="margin-top:8px">
+          <button class="btn" id="savePr">Save PRs</button>
+          <button class="btn secondary" id="clearPr">Clear</button>
+        </div>
+        <div class="msg" id="prMsg"></div>
+      </div>
+    </section>
+
+    <section id="goals" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Season Goals</h3>
+          <div class="field"><label>Event</label><select id="goalEvent"></select></div>
+          <div class="field"><label>Goal time</label><input id="goalTime" placeholder="Example: 2:05.0" /></div>
+          <button class="btn" id="addGoal">Add Goal</button>
+          <div class="msg" id="goalMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Active Goals</h3>
+          <div id="goalList"><div class="subtitle">No goals yet.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="athlete" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Athlete Profile</h3>
+          <button class="btn" id="analyzeAthlete">Analyze Saved PRs</button>
+          <div class="msg" id="athleteMsg"></div>
+          <div id="athleteSummary" style="margin-top:8px"><div class="subtitle">Save at least 2 PRs.</div></div>
+        </div>
+        <div class="panel">
+          <h3>Event Strength</h3>
+          <div id="strengths"><div class="subtitle">No analysis yet.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="predictor" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Race Predictor</h3>
+          <div class="field"><label>Predict event</label><select id="predictEvent"></select></div>
+          <button class="btn" id="predictBtn">Predict</button>
+          <div class="msg" id="predictMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Prediction</h3>
+          <div id="predictOut"><div class="subtitle">Save at least 2 PRs.</div></div><div class="predictionLearnBox" id="predictionLearningBox">Prediction learning: log races with both predicted and actual times. SplitLab will learn your average prediction bias and adjust future predictions.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="history" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Log Race</h3>
+          <div class="field"><label>Date</label><input id="raceDate" type="date" /></div>
+          <div class="field"><label>Event</label><select id="raceEvent"></select></div>
+          <div class="field"><label>Actual time</label><input id="raceActual" placeholder="Example: 2:08.4" /></div>
+          <div class="field"><label>Predicted time (optional)</label><input id="racePred" placeholder="Example: 2:09.2" /></div>
+          <button class="btn" id="addRace">Save Race</button>
+          <div class="msg" id="raceMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Race History</h3>
+          <div id="raceList"><div class="subtitle">No races logged.</div></div>
+        </div>
+      </div>
+    </section>
+
+    
+<section id="seasonbests" class="page"><div class="panel orange"><h3>Season Bests</h3><div class="field" style="max-width:220px"><label>Season year</label><input id="seasonBestYear" type="number" min="2000" max="2100"></div><button class="btn" id="renderSeasonBests" type="button">Show Season Bests</button><div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Event</th><th>Season Best</th><th>All-Time PR</th><th>Races</th></tr></thead><tbody id="seasonBestRows"><tr><td colspan="4">No race data yet.</td></tr></tbody></table></div></div></section>
+<section id="achievements" class="page"><div class="grid2"><div class="panel orange"><h3>Streaks</h3><div class="featureStats"><div class="featureStat"><small>Current</small><strong id="currentStreak">0 days</strong></div><div class="featureStat"><small>Longest</small><strong id="longestStreak">0 days</strong></div><div class="featureStat"><small>Miles</small><strong id="achievementMiles">0.0</strong></div></div></div><div class="panel"><h3>Progress</h3><div id="achievementSummary"><div class="subtitle">Start logging training.</div></div></div></div><div class="panel orange" style="margin-top:10px"><h3>Achievements</h3><div id="achievementGrid" class="achievementGrid"></div></div></section>
+<section id="workouts" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Workout Log</h3>
+          <div class="field"><label>Date</label><input id="workDate" type="date" /></div>
+          <div class="field">
+            <label>Type</label>
+            <select id="workType">
+              <option>Easy Run</option>
+              <option>Long Run</option>
+              <option>Tempo / Threshold</option>
+              <option>Intervals</option>
+              <option>Speed / Repetition</option>
+              <option>Recovery Run</option>
+              <option>Race</option>
+              <option>Strength / Cross Training</option>
+              <option>Rest Day</option>
+            </select>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Miles</label><input id="workMiles" type="number" min="0" step="0.1" placeholder="4.0" /></div>
+            <div class="field"><label>Duration</label><input id="workDuration" placeholder="Example: 35:20" /></div>
+          </div>
+          <div class="field"><label>Details</label><input id="workDetails" placeholder="6 × 400m @ 1:12" /></div>
+          <div class="field">
+            <label>RPE</label>
+            <select id="workRpe">
+              <option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option>
+              <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+            </select>
+          </div>
+          <button class="btn" id="addWorkout">Add Workout</button>
+          <div class="msg" id="workMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Training History</h3>
+          <div id="workList"><div class="subtitle">No workouts logged.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendar" class="page">
+      <div class="panel orange">
+        <h3>Workout Calendar</h3>
+        <div class="field" style="max-width:180px">
+          <label>Month</label>
+          <input id="calendarMonth" type="month" />
+        </div>
+        <div id="fullCal" class="calendar"></div>
+      </div>
+    </section>
+
+    <section id="checklist" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Meet Checklist</h3>
+          <div id="checkList"></div>
+        </div>
+        <div class="panel">
+          <h3>Add Item</h3>
+          <div class="field"><label>Custom item</label><input id="checkItem" placeholder="Resistance band" /></div>
+          <button class="btn" id="addCheck">Add Item</button>
+          <div class="msg" id="checkMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="aicoach" class="page">
+      <div class="panel orange">
+        <h3>AI Coach</h3>
+        <div class="workCard">
+          <strong>AI Coach is intentionally not connected yet.</strong>
+          <div class="meta">Once Firebase stores PRs, workouts, goals and race history, this page can send that context to the AI instead of giving generic advice.</div>
+        </div>
+        <button class="btn secondary" disabled>Coming after Firebase</button>
+      </div>
+    </section>
+
+    <section id="analytics" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Analytics</h3>
+          <button class="btn" id="analyticsBtn">Analyze Data</button>
+          <div class="msg" id="analyticsMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Summary</h3>
+          <div id="analyticsOut"><div class="subtitle">Add PRs and workouts first.</div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="splits" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Detailed Race Split Analysis</h3>
+          <div class="field">
+            <label>Race event</label>
+            <select id="splitEvent"></select>
+          </div>
+          <div class="field">
+            <label>Checkpoint spacing</label>
+            <select id="splitSpacing">
+              <option value="100">Every 100m</option>
+              <option value="200" selected>Every 200m</option>
+              <option value="400">Every 400m / lap</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Final race time</label>
+            <input id="splitFinal" placeholder="Example: 2:08.4" />
+            <div class="helper">Use a colon for times over 60 seconds.</div>
+          </div>
+          <div id="splitCheckpointInputs" class="splitCheckpointGrid"></div>
+          <button class="btn" id="analyzeSplitsBtn" type="button">Analyze Race Splits</button>
+          <div class="msg" id="splitMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Race Execution</h3>
+          <div id="splitAnalysisOut"><div class="subtitle">Enter your checkpoints to analyze pacing, fade, and finishing strength.</div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="meets" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Add Meet</h3>
+          <div class="field"><label>Meet name</label><input id="meetName" placeholder="League Finals" /></div>
+          <div class="field"><label>Date</label><input id="meetDateInput" type="date" /></div>
+          <div class="field"><label>Location</label><input id="meetLocation" placeholder="Woodbridge High School" /></div>
+          <div class="field"><label>Events</label><input id="meetEvents" placeholder="800m, 1600m" /></div>
+          <button class="btn" id="addMeetBtn" type="button">Add Meet</button>
+          <div class="msg" id="meetMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Upcoming Meets</h3>
+          <div id="meetList"><div class="subtitle">No upcoming meets.</div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="progress" class="page">
+      <div class="panel orange">
+        <h3>Season Progress</h3>
+        <div class="grid2">
+          <div>
+            <div class="field"><label>Metric</label>
+              <select id="progressMetric">
+                <option value="races">Race Times</option>
+                <option value="mileage">Workout Mileage</option>
+                <option value="load">Training Load</option>
+              </select>
+            </div>
+            <div class="field"><label>Race event (for race-time chart)</label><select id="progressEvent"></select></div>
+            <button class="btn" id="renderProgressBtn" type="button">Build Chart</button>
+          </div>
+          <div>
+            <div class="featureStats">
+              <div class="featureStat"><small>Races Logged</small><strong id="progressRaceCount">0</strong></div>
+              <div class="featureStat"><small>Workouts</small><strong id="progressWorkoutCount">0</strong></div>
+              <div class="featureStat"><small>Total Miles</small><strong id="progressMiles">0.0</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="chartBox"><div id="progressChart"><div class="subtitle">Choose a metric and build the chart.</div></div></div>
+      </div>
+    </section>
+
+
+    <section id="intervalbuilder" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Detailed Interval Builder</h3>
+          <div class="field"><label>Workout name</label><input id="builderName" placeholder="6 × 400m" /></div>
+          <div class="field"><label>Rep distance</label><input id="builderDistance" type="number" min="50" step="50" value="400" /></div>
+          <div id="builderRows"></div>
+          <div class="actions">
+            <button class="btn secondary" id="builderAddRep" type="button">+ Add Rep</button>
+            <button class="btn" id="builderAnalyze" type="button">Analyze Workout</button>
+          </div>
+          <div class="msg" id="builderMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Workout Quality</h3>
+          <div id="builderResult"><div class="subtitle">Enter target and completed rep times.</div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="accuracy" class="page">
+      <div class="panel orange">
+        <h3>Prediction Accuracy Dashboard</h3>
+        <div class="accuracyStat">
+          <div class="accuracyCard"><small>Predicted Races</small><strong id="accCount">0</strong></div>
+          <div class="accuracyCard"><small>Mean Abs Error</small><strong id="accMae">—</strong></div>
+          <div class="accuracyCard"><small>Bias</small><strong id="accBias">—</strong></div>
+          <div class="accuracyCard"><small>Learning Factor</small><strong id="accFactor">1.000×</strong></div>
+        </div>
+        <div id="accuracyByEvent"><div class="subtitle">Log races with both predicted and actual times.</div></div>
+      </div>
+    </section>
+
+
+    <section id="distribution" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Training Distribution</h3>
+          <div class="field"><label>Window</label>
+            <select id="distributionWindow">
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+            </select>
+          </div>
+          <button class="btn" id="distributionBtn" type="button">Analyze Distribution</button>
+        </div>
+        <div class="panel">
+          <h3>Training Mix</h3>
+          <div id="distributionOut"><div class="subtitle">Log workouts first.</div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="comparison" class="page">
+      <div class="panel orange">
+        <h3>Race Comparison</h3>
+        <div class="grid2">
+          <div class="field"><label>Race A</label><select id="compareA"></select></div>
+          <div class="field"><label>Race B</label><select id="compareB"></select></div>
+        </div>
+        <button class="btn" id="compareBtn" type="button">Compare Races</button>
+        <div id="compareOut"><div class="subtitle" style="margin-top:10px">Log at least 2 races first.</div></div>
+      </div>
+    </section>
+
+
+    <section id="workcalc" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Workout Target Calculator</h3>
+          <div class="field"><label>Use PR from event</label><select id="calcEvent"></select></div>
+          <div class="field"><label>Rep distance</label><input id="calcRepDistance" type="number" min="50" step="50" value="400" /></div>
+          <div class="field"><label>Workout purpose</label>
+            <select id="calcPurpose">
+              <option value="easy">Aerobic / Easy Repeats</option>
+              <option value="threshold">Threshold</option>
+              <option value="vo2">VO₂ / Interval</option>
+              <option value="speed">Speed Endurance</option>
+              <option value="race">Race-Specific</option>
+            </select>
+          </div>
+          <button class="btn" id="calcWorkoutBtn" type="button">Calculate Target</button>
+          <div class="msg" id="calcMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Suggested Target</h3>
+          <div id="calcOut"><div class="subtitle">Save a PR first.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="load" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Training Load</h3>
+          <div class="gaugeWrap">
+            <div class="gauge" id="loadGauge"><strong id="loadNum">0</strong></div>
+            <div>
+              <div class="subtitle" id="loadText">No recent data.</div>
+              <div class="helper">Prototype load = duration in minutes × RPE.</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>7-Day Breakdown</h3>
+          <div id="loadDays"><div class="subtitle">No workouts yet.</div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="recovery" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Recovery Score</h3>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center">
+            <div class="recoveryGauge" id="recoveryGauge"><strong id="recoveryNum">—</strong></div>
+            <div>
+              <div style="font-size:clamp(18px,1.2vw,25px);font-weight:900" id="recoveryStatus">Not enough data</div>
+              <div class="subtitle" id="recoveryAdvice">Log workouts, RPE, and rest days to estimate recovery.</div>
+            </div>
+          </div>
+          <div class="helper" style="margin-top:14px">This is a training-management estimate, not a medical or injury diagnosis.</div>
+        </div>
+        <div class="panel">
+          <h3>Recovery Factors</h3>
+          <div id="recoveryFactors"><div class="subtitle">No recent training data.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="raceday" class="page">
+      <div class="grid2">
+        <div class="panel orange">
+          <h3>Race Day Planner</h3>
+          <div class="field"><label>Event</label><select id="raceDayEvent"></select></div>
+          <div class="field"><label>Goal time</label><input id="raceDayTime" placeholder="Example: 2:05.0" /></div>
+          <div class="field">
+            <label>Strategy</label>
+            <select id="raceDayStrategy">
+              <option>Even / Controlled</option>
+              <option>Slight Positive Split</option>
+              <option>Negative Split</option>
+              <option>Fast Start / Hold</option>
+            </select>
+          </div>
+          <button class="btn" id="buildRaceDay">Build Plan</button>
+          <div class="msg" id="raceDayMsg"></div>
+        </div>
+        <div class="panel">
+          <h3>Plan</h3>
+          <div id="raceDayOut"><div class="subtitle">Build a race plan.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="panel orange">
+        <h3>Profile</h3>
+        <div class="grid2">
+          <div class="field"><label>Name</label><input id="profileName" placeholder="Athlete" /></div>
+          <div class="field"><label>Age</label><input id="profileAge" type="number" min="8" max="100" placeholder="14" /></div>
+          <div class="field"><label>Main event</label><select id="profileEvent"></select></div>
+          <div class="field"><label>Weekly mileage</label><input id="profileMileage" type="number" min="0" step="1" placeholder="25" /></div>
+        </div>
+        <button class="btn" id="saveProfile">Save Profile for Session</button>
+        <div class="msg" id="profileMsg"></div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="page">
+      <div class="panel orange">
+        <h3>Build Roadmap</h3>
+        <div class="road done"><i>✓</i><div><b>Full Left Sidebar</b><p>All existing tools preserved; Workout Templates removed.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Daily Quote</b><p>Automatically changes once per calendar day.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Time + Date</b><p>Live clock at the top of the site.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Weather Footer</b><p>Prototype weather appears at the bottom.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>More Orange Dashboard Styling</b><p>Orange borders, panels, buttons, progress bars and highlights.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Detailed Race Split Analysis</b><p>Analyze 100m/200m/lap checkpoints, pace changes, fade and finishing strength.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Prediction Learning v1</b><p>Uses predicted-vs-actual race history to learn your personal prediction bias and adjust future predictions.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Recovery Score v1</b><p>Combines recent load, hard-session density and rest days into a simple recovery estimate.</p></div></div>
+
+        <div class="road done"><i>✓</i><div><b>Detailed Interval Builder</b><p>Create structured workouts rep-by-rep with target, completed time, recovery and quality score.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Race Prediction Accuracy Dashboard</b><p>Tracks mean absolute error, bias, learning factor and accuracy by event.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Season Progress Charts v1</b><p>Graph race times, workout mileage and training load.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Workout Quality Score</b><p>Rates target accuracy, consistency and late-rep fade.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Meet Schedule + Countdown</b><p>Add meets, locations, events and live day countdowns.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Automatic PR Detection</b><p>Logged races automatically update the PR tracker when a new best is detected.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Training Distribution</b><p>Shows easy, threshold, intervals, speed, race and recovery percentages over 7/30/90 days.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Race Comparison v1</b><p>Compare two logged races side-by-side by event, time and prediction.</p></div></div>
+        <div class="road done"><i>✓</i><div><b>Workout Target + Recovery Calculator</b><p>Uses saved PR pace and workout purpose to estimate rep targets and recovery ranges.</p></div></div>
+        <div class="road"><i></i><div><b>Advanced Meet Dashboard Integration</b><p>Show the next meet countdown directly on the dashboard and Race Day page.</p></div></div>
+        <div class="road"><i></i><div><b>Advanced Season Best Tracking</b><p>Separate all-time PRs, season bests and indoor/outdoor bests.</p></div></div>
+        <div class="road"><i></i><div><b>Workout Streaks + Achievements</b><p>Consistency streaks, mileage milestones, race milestones and event-specific achievements.</p></div></div>
+        <div class="road"><i></i><div><b>Firebase Login + Profiles</b><p>Permanent accounts and cloud-saved data.</p></div></div>
+        <div class="road"><i></i><div><b>AI Coach</b><p>Real personalized coaching after the data layer is connected.</p></div></div>
+        <div class="road"><i></i><div><b>XC Mode</b><p>XC-specific events, hills, course difficulty and pacing.</p></div></div>
+      </div>
+    </section>
+
+    <div class="weather">
+      <div>
+        <strong>☀ Irvine Running Weather</strong>
+        <span>Prototype snapshot</span>
+      </div>
+      <div class="weatherBig">90°F</div>
+      <div class="weatherMini">Sunny<br>High 92° · Low 71°</div>
+      <div class="warning">Weather is hard-coded for now. Connect a weather API later for live data.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.addEventListener("error",function(e){const box=document.getElementById("runtimeError");if(box){box.style.display="block";box.textContent="SplitLab recovered from an error: "+e.message;}});
+(() => {
+  const q = s => document.querySelector(s);
+  const qa = s => [...document.querySelectorAll(s)];
+
+  const events = [
+    ['100',100],['200',200],['400',400],['800',800],
+    ['1500',1500],['1600',1600],['3000',3000],['3200',3200]
+  ];
+
+  const prs = {};
+  const workouts = [];
+  const goals = [];
+  const races = [];
+  const meets = [];
+  const intervalWorkouts = [];
+  let learnedRiegelExponent = 1.06;
+
+  const titles = {
+    dashboard:'Welcome back, Athlete.',
+    converter:'Race Converter',
+    pacing:'Pacing Generator',
+    prs:'PR Tracker',
+    goals:'Season Goals',
+    athlete:'Athlete Profile',
+    predictor:'Race Predictor',
+    history:'Race History',
+    achievements:'Achievements',
+    seasonbests:'Season Bests',
+    workouts:'Workout Log',
+    calendar:'Workout Calendar',
+    checklist:'Meet Checklist',
+    aicoach:'AI Coach',
+    analytics:'Analytics',
+    splits:'Race Split Analysis',
+    meets:'Meet Schedule',
+    progress:'Season Progress',
+    intervalbuilder:'Interval Builder',
+    accuracy:'Prediction Accuracy',
+    distribution:'Training Distribution',
+    comparison:'Race Comparison',
+    workcalc:'Workout Calculator',
+    load:'Training Load',
+    recovery:'Recovery Score',
+    raceday:'Race Day',
+    profile:'Profile',
+    roadmap:'Build Roadmap'
+  };
+
+  function go(id){
+    qa('.page').forEach(p => p.classList.toggle('active', p.id === id));
+    qa('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+    q('#pageTitle').textContent = titles[id] || 'SplitLab';
+    if(id === 'calendar') renderCalendar();
+    if(id === 'load') renderLoad();
+    if(id === 'recovery') renderRecovery();
+    if(id === 'achievements') renderAchievements();
+    if(id === 'seasonbests') renderSeasonBests();
+  }
+
+  qa('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
+  qa('[data-jump]').forEach(b => b.addEventListener('click', () => go(b.dataset.jump)));
+
+  function fill(sel){
+    events.forEach(([n,d]) => {
+      const o = document.createElement('option');
+      o.value = d;
+      o.textContent = n + 'm';
+      sel.appendChild(o);
+    });
+  }
+
+  [
+    q('#fromEvent'),q('#toEvent'),q('#paceEvent'),q('#goalEvent'),
+    q('#predictEvent'),q('#raceEvent'),q('#raceDayEvent'),q('#profileEvent'),q('#splitEvent'),q('#progressEvent'),q('#calcEvent')
+  ].forEach(fill);
+
+  q('#fromEvent').value='800';
+  q('#toEvent').value='1600';
+  q('#paceEvent').value='1600';
+  q('#goalEvent').value='800';
+  q('#predictEvent').value='1600';
+  q('#raceEvent').value='800';
+  q('#raceDayEvent').value='800';
+  q('#profileEvent').value='800';
+  q('#splitEvent').value='800';
+  q('#progressEvent').value='800';
+  q('#calcEvent').value='800';
+
+  function parse(v){
+    v = (v || '').trim();
+    if(!v) return {ok:false,msg:'Enter a time.'};
+
+    if(!v.includes(':')){
+      const n = Number(v);
+      if(!Number.isFinite(n) || n <= 0) return {ok:false,msg:'Enter a valid time.'};
+      if(n >= 60) return {ok:false,msg:'Use a colon for minutes. Example: 1:03.4, not 103.4.'};
+      return {ok:true,sec:n};
+    }
+
+    const a = v.split(':').map(Number);
+    if(a.some(Number.isNaN) || a.length > 3)
+      return {ok:false,msg:'Use a format like 1:03.4 or 4:52.7.'};
+
+    let s = a.length===2 ? a[0]*60+a[1]
+          : a.length===3 ? a[0]*3600+a[1]*60+a[2]
+          : a[0];
+
+    return s > 0 ? {ok:true,sec:s} : {ok:false,msg:'Enter a positive time.'};
+  }
+
+  function fmt(s){
+    if(!Number.isFinite(s) || s <= 0) return '—';
+    if(s < 60) return s.toFixed(s < 20 ? 2 : 1);
+    const m = Math.floor(s/60);
+    const r = s - m*60;
+    return m + ':' + r.toFixed(1).padStart(4,'0');
+  }
+
+  function fit(){
+    const pts = Object.entries(prs).map(([d,t]) => ({d:+d,t:+t}));
+    if(pts.length < 2) return null;
+
+    const xs = pts.map(p => Math.log(p.d));
+    const ys = pts.map(p => Math.log(p.t));
+    const mx = xs.reduce((a,b)=>a+b,0)/xs.length;
+    const my = ys.reduce((a,b)=>a+b,0)/ys.length;
+
+    let n=0,de=0;
+    xs.forEach((x,i)=>{
+      n += (x-mx)*(ys[i]-my);
+      de += (x-mx)*(x-mx);
+    });
+
+    if(!de) return null;
+
+    const k = n/de;
+    const a = my-k*mx;
+    let ss=0;
+
+    xs.forEach((x,i)=>{
+      const e = ys[i]-(a+k*x);
+      ss += e*e;
+    });
+
+    return {k,a,rmse:Math.sqrt(ss/xs.length),pts};
+  }
+
+  function nowIso(){
+    const d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  q('#workDate').value = q('#raceDate').value = nowIso();
+  q('#meetDateInput').value = nowIso();
+
+  const now = new Date();
+  q('#calendarMonth').value =
+    now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  q('#seasonBestYear').value=now.getFullYear();
+
+  const quotes = [
+    'Small improvements become big results.',
+    'Run the rep you are in.',
+    'Consistency beats one perfect workout.',
+    'Strong races are built on ordinary days.',
+    'Control the controllables.',
+    'Train with purpose. Race with confidence.',
+    'Your future PR is built today.',
+    'Easy days matter too.',
+    'Patience is part of speed.',
+    'Finish what you started.',
+    'One more good rep.',
+    'Trust the work you have done.'
+  ];
+
+  const dayIndex =
+    Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000) % quotes.length;
+
+  const daily = quotes[(dayIndex + quotes.length) % quotes.length];
+  q('#quote').textContent = '“' + daily + '”';
+  q('#dashQuote').textContent = daily;
+
+  function tick(){
+    const d = new Date();
+    q('#clock').textContent = d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+    q('#date').textContent = d.toLocaleDateString([], {month:'short',day:'numeric'});
+    setTimeout(tick,1000);
+  }
+  tick();
+
+  function minutes(v){
+    if(!v) return 0;
+    const p = parse(v);
+    return p.ok ? p.sec/60 : 0;
+  }
+
+  function recent7(){
+    const n = new Date();
+    const start = new Date(n);
+    start.setDate(n.getDate()-6);
+
+    return workouts.filter(w => {
+      const d = new Date(w.date+'T12:00:00');
+      return d >= start && d <= n;
+    });
+  }
+
+  function refresh(){
+    q('#dWork').textContent = workouts.length;
+    q('#dMiles').textContent = workouts.reduce((a,w)=>a+w.miles,0).toFixed(1);
+    q('#dPr').textContent = Object.keys(prs).length;
+    q('#dGoals').textContent = goals.length;
+
+    const r = recent7();
+    const load = r.reduce((a,w)=>a+w.minutes*w.rpe,0);
+
+    q('#dLoad').textContent = Math.round(load);
+    q('#dLoadText').textContent =
+      load===0 ? 'no data' : load<300 ? 'light' : load<700 ? 'moderate' : 'high';
+
+    q('#gaugeNum').textContent = Math.round(load);
+    q('#gauge').style.background =
+      'conic-gradient(var(--orange) 0 '+Math.min(100,load/10)+'%,#292c30 '+Math.min(100,load/10)+'%)';
+
+    q('#loadAdvice').textContent =
+      load===0 ? 'Log workouts with duration and RPE.'
+      : load<300 ? 'Light recent load.'
+      : load<700 ? 'Moderate recent load.'
+      : 'High recent load.';
+
+    const hard = r.filter(w=>w.rpe>=8).length;
+    const hp = r.length ? Math.round(hard/r.length*100) : 0;
+    q('#hardPct').textContent = hp+'%';
+    q('#hardBar').style.width = hp+'%';
+
+    const latest = workouts[workouts.length-1];
+    q('#recent').innerHTML = latest
+      ? '<div class="workCard"><strong>'+latest.type+'</strong><div class="meta">'+latest.date+' · '+latest.miles.toFixed(1)+' mi · RPE '+latest.rpe+'/10'+(latest.time?' · '+latest.time:'')+'</div>'+(latest.details?'<div class="meta" style="color:#ccc">'+latest.details+'</div>':'')+'</div>'
+      : '<div class="workCard"><strong>No workouts yet</strong><div class="meta">Use Workout Log to add your first session.</div></div>';
+
+    const pe = Object.entries(prs).sort((a,b)=>+a[0]-+b[0]).slice(0,5);
+    q('#prSummary').innerHTML = pe.length
+      ? pe.map(([d,t])=>'<tr><td>'+d+'m</td><td style="text-align:right;font-weight:800">'+fmt(t)+'</td></tr>').join('')
+      : '<tr><td style="color:#777">No PRs saved.</td></tr>';
+
+    q('#goalPreview').innerHTML = goals.length
+      ? goals.slice(0,3).map(g =>
+          '<div class="goal"><div class="goalTop"><span>'+g.event+'m</span><span>'+fmt(g.time)+'</span></div><div class="track"><span style="width:'+(prs[g.event]?Math.max(10,Math.min(100,100-(prs[g.event]-g.time)/Math.max(prs[g.event]*.15,1)*100)):15)+'%"></span></div></div>'
+        ).join('')
+      : '<div class="subtitle">No goals saved yet.</div>';
+
+    const completeness = Math.min(
+      100,
+      Object.keys(prs).length*10 +
+      Math.min(40,workouts.length*5) +
+      Math.min(20,goals.length*10)
+    );
+
+    q('#dataPct').textContent = completeness+'%';
+    q('#dataBar').style.width = completeness+'%';
+    q('#coachPreview').textContent =
+      completeness>=50
+      ? 'Your data is becoming detailed enough for a future AI Coach to use meaningfully.'
+      : 'Add PRs and workouts to build useful context.';
+
+    renderMini();
+    renderWorkList();
+    renderAchievements();
+    renderDashboardNextMeet();
+  }
+
+  function renderMini(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    const days = Math.min(28,new Date(y,m+1,0).getDate());
+
+    let h='';
+    for(let i=1;i<=days;i++){
+      const ds = y+'-'+String(m+1).padStart(2,'0')+'-'+String(i).padStart(2,'0');
+      const hit = workouts.some(w=>w.date===ds);
+      const tod = i===d.getDate();
+      h += '<span class="'+(hit?'hit ':'')+(tod?'today':'')+'">'+i+'</span>';
+    }
+    q('#miniCal').innerHTML=h;
+  }
+
+  q('#convertBtn').addEventListener('click',()=>{
+    const p = parse(q('#convertTime').value);
+    const d1 = +q('#fromEvent').value;
+    const d2 = +q('#toEvent').value;
+
+    if(!p.ok){q('#convertMsg').textContent=p.msg;return;}
+
+    q('#convertMsg').textContent='';
+
+    const ms = [
+      ['Riegel'+(Math.abs(learnedRiegelExponent-1.06)>0.0005?' · Personalized '+learnedRiegelExponent.toFixed(3):' · Default 1.060'), learnedRiegelExponent],
+      ['Balanced',1.055],
+      ['Sprint Focused',1.09],
+      ['Distance Focused',1.03]
+    ];
+
+    q('#convertOut').innerHTML = ms.map(([n,k]) =>
+      '<div class="workCard"><strong>'+n+'</strong><div class="meta">'+fmt(p.sec*Math.pow(d2/d1,k))+'</div></div>'
+    ).join('');
+  });
+
+  function seg(d){
+    if(d===100)return[100];
+    if(d===200)return[100,200];
+    if(d===400)return[200,400];
+    if(d===800)return[200,400,600,800];
+    if(d===1500)return[300,600,900,1200,1500];
+    if(d===1600)return[400,800,1200,1600];
+    if(d===3000)return[400,800,1200,1600,2000,2400,2800,3000];
+    return[400,800,1200,1600,2000,2400,2800,3200];
+  }
+
+  q('#paceBtn').addEventListener('click',()=>{
+    const d = +q('#paceEvent').value;
+    const p = parse(q('#paceTime').value);
+    const st = q('#paceStrategy').value;
+
+    if(!p.ok){q('#paceMsg').textContent=p.msg;return;}
+    q('#paceMsg').textContent='';
+
+    const marks=seg(d),chunks=[];
+    let prev=0;
+    marks.forEach(m=>{chunks.push(m-prev);prev=m});
+
+    let w=chunks.map(()=>1);
+    if(st==='negative') w=chunks.map((_,i)=>1.035-i/Math.max(1,chunks.length-1)*.07);
+    if(st==='positive') w=chunks.map((_,i)=>.965+i/Math.max(1,chunks.length-1)*.07);
+
+    const norm=chunks.reduce((a,c,i)=>a+c*w[i],0);
+    let cum=0;
+
+    q('#paceOut').innerHTML = chunks.map((c,i)=>{
+      cum += p.sec*c*w[i]/norm;
+      return '<div class="workCard"><strong>'+marks[i]+'m</strong><div class="meta">'+fmt(cum)+'</div></div>';
+    }).join('');
+  });
+
+  events.forEach(([n,d])=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td>'+n+'m</td>'+
+      '<td><input class="prIn" data-d="'+d+'" placeholder="'+(d<=400?'1:03.4':'4:52.7')+'"></td>'+
+      '<td><span class="badge">—</span></td>';
+    q('#prRows').appendChild(tr);
+  });
+
+  q('#savePr').addEventListener('click',()=>{
+    Object.keys(prs).forEach(k=>delete prs[k]);
+    let bad='';
+
+    qa('.prIn').forEach(i=>{
+      if(!i.value.trim())return;
+      const p=parse(i.value);
+      if(p.ok){
+        prs[+i.dataset.d]=p.sec;
+        i.closest('tr').querySelector('.badge').textContent=fmt(p.sec);
+      }else{
+        bad=p.msg;
+        i.closest('tr').querySelector('.badge').textContent='Check';
+      }
+    });
+
+    q('#prMsg').textContent=bad||'PRs saved.';
+    refresh();
+  });
+
+  q('#clearPr').addEventListener('click',()=>{
+    Object.keys(prs).forEach(k=>delete prs[k]);
+    qa('.prIn').forEach(i=>i.value='');
+    qa('#prRows .badge').forEach(b=>b.textContent='—');
+    q('#prMsg').textContent='Cleared.';
+    refresh();
+  });
+
+  q('#addGoal').addEventListener('click',()=>{
+    const p=parse(q('#goalTime').value);
+    if(!p.ok){q('#goalMsg').textContent=p.msg;return;}
+
+    goals.push({event:+q('#goalEvent').value,time:p.sec});
+    q('#goalTime').value='';
+    q('#goalMsg').textContent='Goal added.';
+    renderGoals();
+    refresh();
+  });
+
+  function renderGoals(){
+    q('#goalList').innerHTML = goals.length
+      ? goals.map((g,i)=>
+          '<div class="list"><strong>'+g.event+'m · '+fmt(g.time)+'</strong><div class="meta">Season goal</div><button class="delete goalDel" data-i="'+i+'">×</button></div>'
+        ).join('')
+      : '<div class="subtitle">No goals yet.</div>';
+
+    qa('.goalDel').forEach(b=>b.addEventListener('click',()=>{
+      goals.splice(+b.dataset.i,1);
+      renderGoals();
+      refresh();
+    }));
+  }
+
+  q('#analyzeAthlete').addEventListener('click',()=>{
+    const m=fit();
+    if(!m){q('#athleteMsg').textContent='Save at least 2 PRs.';return;}
+
+    q('#athleteMsg').textContent='';
+    learnedRiegelExponent = m.k;
+    const type=m.k<1.045?'Distance focused':m.k>1.075?'Sprint focused':'Balanced';
+
+    q('#athleteSummary').innerHTML=
+      '<div class="workCard"><strong>'+type+'</strong><div class="meta">Fatigue exponent '+m.k.toFixed(3)+'</div></div>';
+
+    q('#strengths').innerHTML=m.pts.map(p=>{
+      const pred=Math.exp(m.a+m.k*Math.log(p.d));
+      const score=Math.round(Math.max(40,Math.min(100,75+(pred-p.t)/pred*300)));
+      return '<div class="goal"><div class="goalTop"><span>'+p.d+'m</span><span>'+score+'/100</span></div><div class="track"><span style="width:'+score+'%"></span></div></div>';
+    }).join('');
+  });
+
+
+
+  let builderRepCount=0;
+  function addBuilderRep(target='',actual='',rest=''){
+    builderRepCount++;
+    const row=document.createElement('div');
+    row.className='intervalBuilderRow';
+    row.innerHTML='<strong>Rep '+builderRepCount+'</strong>'+
+      '<input class="builderTarget" placeholder="Target" value="'+target+'">'+
+      '<input class="builderActual" placeholder="Actual" value="'+actual+'">'+
+      '<input class="builderRest restField" placeholder="Recovery" value="'+rest+'">'+
+      '<button class="delete" type="button">×</button>';
+    row.querySelector('.delete').addEventListener('click',()=>row.remove());
+    q('#builderRows').appendChild(row);
+  }
+  q('#builderAddRep').addEventListener('click',()=>addBuilderRep());
+  addBuilderRep(); addBuilderRep(); addBuilderRep(); addBuilderRep();
+
+  q('#builderAnalyze').addEventListener('click',()=>{
+    const rows=qa('#builderRows .intervalBuilderRow');
+    const reps=[];
+    let bad='';
+    rows.forEach((r,i)=>{
+      const tp=parse(r.querySelector('.builderTarget').value);
+      const ap=parse(r.querySelector('.builderActual').value);
+      if(!tp.ok||!ap.ok){bad='Enter valid target and actual times for every rep.';return;}
+      reps.push({target:tp.sec,actual:ap.sec,rest:r.querySelector('.builderRest').value.trim()});
+    });
+    if(bad||!reps.length){q('#builderMsg').textContent=bad||'Add at least one rep.';return;}
+    const errors=reps.map(r=>Math.abs(r.actual-r.target));
+    const meanErr=errors.reduce((a,b)=>a+b,0)/errors.length;
+    const avgActual=reps.reduce((a,r)=>a+r.actual,0)/reps.length;
+    const variance=reps.reduce((a,r)=>a+(r.actual-avgActual)**2,0)/reps.length;
+    const consistency=Math.sqrt(variance);
+    const finishDelta=reps[reps.length-1].actual-reps[0].actual;
+    let score=100-meanErr*6-consistency*3-Math.max(0,finishDelta)*2;
+    score=Math.max(0,Math.min(100,Math.round(score)));
+    const quality=score>=90?'Excellent':score>=80?'Strong':score>=70?'Solid':score>=60?'Mixed':'Needs work';
+    intervalWorkouts.push({name:q('#builderName').value.trim()||'Interval Workout',distance:+q('#builderDistance').value,reps,score});
+    q('#builderMsg').textContent='Workout analyzed.';
+    q('#builderResult').innerHTML='<div class="qualityScore">'+score+'/100</div><div class="subtitle">'+quality+' workout quality</div>'+
+      '<div class="featureStats"><div class="featureStat"><small>Mean target error</small><strong>'+meanErr.toFixed(1)+'s</strong></div>'+
+      '<div class="featureStat"><small>Consistency SD</small><strong>'+consistency.toFixed(1)+'s</strong></div>'+
+      '<div class="featureStat"><small>Last vs first rep</small><strong>'+(finishDelta>=0?'+':'')+finishDelta.toFixed(1)+'s</strong></div></div>'+
+      '<div class="list" style="margin-top:12px"><strong>Interpretation</strong><div class="meta">'+
+      (score>=85?'You stayed close to target and kept the reps consistent.'
+       :finishDelta>2?'The session faded late. Consider whether the early reps or recovery were too aggressive.'
+       :meanErr>2?'The reps were fairly consistent, but they missed the intended target pace.'
+       :'The session was moderately consistent with some room to tighten execution.')+
+      '</div></div>';
+  });
+
+
+  function renderAccuracy(){
+    const usable=races.filter(r=>Number.isFinite(r.pred)&&r.pred>0);
+    q('#accCount').textContent=usable.length;
+    if(!usable.length){
+      q('#accMae').textContent='—'; q('#accBias').textContent='—'; q('#accFactor').textContent='1.000×';
+      q('#accuracyByEvent').innerHTML='<div class="subtitle">Log races with both predicted and actual times.</div>';
+      return;
+    }
+    const abs=usable.map(r=>Math.abs(r.actual-r.pred));
+    const mae=abs.reduce((a,b)=>a+b,0)/abs.length;
+    const bias=usable.reduce((a,r)=>a+(r.actual-r.pred),0)/usable.length;
+    const learning=predictionLearningFactor();
+    q('#accMae').textContent=mae.toFixed(1)+'s';
+    q('#accBias').textContent=(bias>=0?'+':'')+bias.toFixed(1)+'s';
+    q('#accFactor').textContent=learning.factor.toFixed(3)+'×';
+    const grouped={};
+    usable.forEach(r=>{(grouped[r.event]??=[]).push(r)});
+    q('#accuracyByEvent').innerHTML=Object.entries(grouped).map(([event,arr])=>{
+      const eMae=arr.reduce((a,r)=>a+Math.abs(r.actual-r.pred),0)/arr.length;
+      const eBias=arr.reduce((a,r)=>a+(r.actual-r.pred),0)/arr.length;
+      return '<div class="distributionRow"><strong>'+event+'m</strong><div class="track"><span style="width:'+Math.max(10,100-Math.min(90,eMae*8))+'%"></span></div><span>'+eMae.toFixed(1)+'s</span></div>'+
+      '<div class="meta" style="margin:-6px 0 8px 130px">Bias '+(eBias>=0?'+':'')+eBias.toFixed(1)+' sec across '+arr.length+' race'+(arr.length===1?'':'s')+'.</div>';
+    }).join('');
+  }
+
+  function predictionLearningFactor(){
+    const usable = races.filter(r => Number.isFinite(r.pred) && r.pred > 0 && Number.isFinite(r.actual) && r.actual > 0);
+    if(!usable.length) return {factor:1,count:0,avgError:0};
+    const ratios = usable.map(r => r.actual / r.pred);
+    const factor = Math.max(0.90, Math.min(1.10, ratios.reduce((a,b)=>a+b,0)/ratios.length));
+    const avgError = usable.reduce((a,r)=>a+(r.actual-r.pred),0)/usable.length;
+    return {factor,count:usable.length,avgError};
+  }
+
+  q('#predictBtn').addEventListener('click',()=>{
+    const m=fit();
+    if(!m){q('#predictMsg').textContent='Save at least 2 PRs.';return;}
+
+    const d=+q('#predictEvent').value;
+    const basePrediction=Math.exp(m.a+m.k*Math.log(d));
+    const learning=predictionLearningFactor();
+    const p=basePrediction*learning.factor;
+    const err=Math.max(1,Math.round(p*Math.max(.01,Math.exp(m.rmse)-1)));
+
+    q('#predictMsg').textContent='';
+    q('#predictOut').innerHTML=
+      '<div class="workCard"><strong>'+fmt(p)+'</strong><div class="meta">Prototype range ±'+err+' sec</div>'+
+      (learning.count?'<div class="meta" style="color:#ff7040">Prediction learning applied: '+learning.factor.toFixed(3)+'× from '+learning.count+' logged race'+(learning.count===1?'':'s')+'. Average prior error '+(learning.avgError>=0?'+':'')+learning.avgError.toFixed(1)+' sec.</div>':'<div class="meta">No prediction-learning adjustment yet.</div>')+'</div>';
+    q('#predictionLearningBox').textContent = learning.count
+      ? 'Prediction learning is active. SplitLab is applying a '+learning.factor.toFixed(3)+'× correction based on '+learning.count+' predicted-vs-actual race result'+(learning.count===1?'':'s')+'.'
+      : 'Prediction learning: log races with both predicted and actual times. SplitLab will learn your average prediction bias and adjust future predictions.';
+  });
+
+
+  function maybeAutoPR(race){
+    const current=prs[race.event];
+    if(!current || race.actual < current){
+      const improvement=current ? current-race.actual : null;
+      prs[race.event]=race.actual;
+      const input=qa('.prIn').find(i=>+i.dataset.d===race.event);
+      if(input){
+        input.value=fmt(race.actual);
+        const badge=input.closest('tr')?.querySelector('.badge');
+        if(badge) badge.textContent=fmt(race.actual);
+      }
+      return improvement===null
+        ? 'New PR recorded automatically: '+race.event+'m '+fmt(race.actual)+'.'
+        : 'NEW PR! '+race.event+'m improved by '+improvement.toFixed(1)+' sec to '+fmt(race.actual)+'.';
+    }
+    return '';
+  }
+
+  q('#addRace').addEventListener('click',()=>{
+    const a=parse(q('#raceActual').value);
+    if(!a.ok){q('#raceMsg').textContent=a.msg;return;}
+
+    let pred=null;
+    if(q('#racePred').value.trim()){
+      const p=parse(q('#racePred').value);
+      if(!p.ok){q('#raceMsg').textContent=p.msg;return;}
+      pred=p.sec;
+    }
+
+    const raceObj={
+      date:q('#raceDate').value,
+      event:+q('#raceEvent').value,
+      actual:a.sec,
+      pred
+    };
+    races.push(raceObj);
+    const prNotice=maybeAutoPR(raceObj);
+
+    q('#raceActual').value=q('#racePred').value='';
+    q('#raceMsg').innerHTML='Race saved.'+(prNotice?'<div class="prFlash">🏆 '+prNotice+'</div>':'');
+    renderRaces();
+    refresh();
+    renderAccuracy();
+    updateCompareOptions();
+  });
+
+
+  function updateCompareOptions(){
+    const options=races.map((r,i)=>'<option value="'+i+'">'+r.date+' · '+r.event+'m · '+fmt(r.actual)+'</option>').join('');
+    q('#compareA').innerHTML=options;
+    q('#compareB').innerHTML=options;
+    if(races.length>1) q('#compareB').value='1';
+  }
+  q('#compareBtn').addEventListener('click',()=>{
+    if(races.length<2){q('#compareOut').innerHTML='<div class="subtitle">Log at least 2 races first.</div>';return;}
+    const a=races[+q('#compareA').value],b=races[+q('#compareB').value];
+    const diff=b.actual-a.actual;
+    q('#compareOut').innerHTML='<div class="compareGrid">'+
+      '<div class="compareCard"><h4>Race A</h4><strong>'+a.event+'m · '+fmt(a.actual)+'</strong><div class="meta">'+a.date+(a.pred?' · predicted '+fmt(a.pred):'')+'</div></div>'+
+      '<div class="compareCard"><h4>Race B</h4><strong>'+b.event+'m · '+fmt(b.actual)+'</strong><div class="meta">'+b.date+(b.pred?' · predicted '+fmt(b.pred):'')+'</div></div>'+
+      '</div><div class="list" style="margin-top:12px"><strong>Difference</strong><div class="meta">'+
+      (a.event===b.event?(diff<0?'Race B was '+Math.abs(diff).toFixed(1)+' sec faster.':'Race B was '+diff.toFixed(1)+' sec slower.'):'Different events — compare prediction accuracy and context rather than raw time.')+
+      '</div></div>';
+  });
+
+  function renderRaces(){
+    const learning = predictionLearningFactor();
+    if(q('#predictionLearningBox')) q('#predictionLearningBox').textContent = learning.count
+      ? 'Prediction learning active: '+learning.factor.toFixed(3)+'× correction from '+learning.count+' race'+(learning.count===1?'':'s')+'. Average prediction error '+(learning.avgError>=0?'+':'')+learning.avgError.toFixed(1)+' sec.'
+      : 'Prediction learning: log races with both predicted and actual times. SplitLab will learn your average prediction bias and adjust future predictions.';
+    q('#raceList').innerHTML = races.length
+      ? races.slice().reverse().map(r=>
+          '<div class="list"><strong>'+r.event+'m · '+fmt(r.actual)+'</strong><div class="meta">'+r.date+(r.pred?' · predicted '+fmt(r.pred)+' · difference '+(r.actual-r.pred).toFixed(1)+' sec':'')+'</div></div>'
+        ).join('')
+      : '<div class="subtitle">No races logged.</div>';
+  }
+
+  q('#addWorkout').addEventListener('click',()=>{
+    const w={
+      date:q('#workDate').value,
+      type:q('#workType').value,
+      miles:Number(q('#workMiles').value)||0,
+      time:q('#workDuration').value.trim(),
+      details:q('#workDetails').value.trim(),
+      rpe:+q('#workRpe').value
+    };
+
+    if(!w.date){q('#workMsg').textContent='Choose a date.';return;}
+
+    w.minutes=minutes(w.time);
+    workouts.push(w);
+
+    q('#workMiles').value='';
+    q('#workDuration').value='';
+    q('#workDetails').value='';
+    q('#workMsg').textContent='Workout added.';
+
+    refresh();
+    if(q('#recovery').classList.contains('active')) renderRecovery();
+  });
+
+
+  function renderSeasonBests(){const year=+q('#seasonBestYear').value||new Date().getFullYear();const sr=races.filter(r=>String(r.date).startsWith(String(year)));const rows=events.map(([n,d])=>{const arr=sr.filter(r=>r.event===d);if(!arr.length&&!prs[d])return null;const sb=arr.length?Math.min(...arr.map(r=>r.actual)):null;return '<tr><td>'+n+'m</td><td>'+(sb?fmt(sb):'—')+'</td><td>'+(prs[d]?fmt(prs[d]):'—')+'</td><td>'+arr.length+'</td></tr>';}).filter(Boolean);q('#seasonBestRows').innerHTML=rows.length?rows.join(''):'<tr><td colspan="4">No race data for '+year+'.</td></tr>'; }
+  q('#renderSeasonBests').addEventListener('click',renderSeasonBests);
+  function streakStats(){const dates=[...new Set(workouts.filter(w=>w.type!=='Rest Day').map(w=>w.date))].sort();if(!dates.length)return{current:0,longest:0};let run=1,longest=1;for(let i=1;i<dates.length;i++){const diff=(datePartsUTC(dates[i])-datePartsUTC(dates[i-1]))/86400000;if(diff===1){run++;longest=Math.max(longest,run)}else if(diff>1)run=1}let current=0,cursor=nowIso(),set=new Set(dates);if(!set.has(cursor)){const d=new Date();d.setDate(d.getDate()-1);cursor=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}while(set.has(cursor)){current++;const [y,m,d]=cursor.split('-').map(Number),p=new Date(Date.UTC(y,m-1,d-1));cursor=p.getUTCFullYear()+'-'+String(p.getUTCMonth()+1).padStart(2,'0')+'-'+String(p.getUTCDate()).padStart(2,'0')}return{current,longest};}
+  function renderAchievements(){const miles=workouts.reduce((a,w)=>a+w.miles,0),st=streakStats(),wc=workouts.filter(w=>w.type!=='Rest Day').length,rc=races.length,pc=Object.keys(prs).length;const a=[['🏃','First Workout','Log your first workout.',wc>=1],['🏁','First Race','Log your first race.',rc>=1],['🏆','First PR','Record a personal best.',pc>=1],['🔥','3-Day Streak','Train 3 days in a row.',st.longest>=3],['⚡','7-Day Streak','Train 7 days in a row.',st.longest>=7],['📈','10 Workouts','Log 10 workouts.',wc>=10],['🎽','5 Races','Log 5 races.',rc>=5],['🛣','50 Miles','Log 50 miles.',miles>=50],['💯','100 Miles','Log 100 miles.',miles>=100]];q('#currentStreak').textContent=st.current+' days';q('#longestStreak').textContent=st.longest+' days';q('#achievementMiles').textContent=miles.toFixed(1);q('#achievementSummary').innerHTML='<div class="workCard"><strong>'+a.filter(x=>x[3]).length+' / '+a.length+' unlocked</strong></div>';q('#achievementGrid').innerHTML=a.map(x=>'<div class="achievementCard '+(x[3]?'unlocked':'')+'"><div style="font-size:22px">'+(x[3]?x[0]:'🔒')+'</div><strong>'+x[1]+'</strong><div class="meta">'+x[2]+'</div></div>').join('');}
+  function renderWorkList(){
+    q('#workList').innerHTML = workouts.length
+      ? workouts.slice().reverse().map(w=>
+          '<div class="list"><strong>'+w.type+'</strong><div class="meta">'+w.date+' · '+w.miles.toFixed(1)+' mi · RPE '+w.rpe+'/10'+(w.time?' · '+w.time:'')+'</div>'+(w.details?'<div class="meta" style="color:#ccc">'+w.details+'</div>':'')+'</div>'
+        ).join('')
+      : '<div class="subtitle">No workouts logged.</div>';
+  }
+
+  function renderCalendar(){
+    const v=q('#calendarMonth').value;
+    if(!v)return;
+
+    const [y,m]=v.split('-').map(Number);
+    const days=new Date(y,m,0).getDate();
+    let h='';
+
+    for(let d=1;d<=days;d++){
+      const ds=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const hit=workouts.some(w=>w.date===ds);
+      h+='<span class="'+(hit?'hit':'')+'">'+d+(hit?'•':'')+'</span>';
+    }
+
+    q('#fullCal').innerHTML=h;
+  }
+
+  q('#calendarMonth').addEventListener('change',renderCalendar);
+
+
+  const checklistTemplates={sprint:['Uniform / singlet','Racing shorts','Spikes','Warm-up shoes','Water bottle','Pre-race snack','Extra socks','Warm-up clothes','Watch','Race bib / pins'],distance:['Uniform / singlet','Racing shorts','Spikes','Warm-up shoes','Water bottle','Electrolytes','Pre-race snack','Extra socks','Warm-up clothes','Watch','Race bib / pins','Post-race snack'],championship:['Uniform / singlet','Racing shorts','Spikes','Backup spikes / laces','Warm-up shoes','Water bottle','Electrolytes','Pre-race snack','Extra socks','Warm-up clothes','Watch','Race bib / pins','Meet credentials','Recovery clothes'],rain:['Uniform / singlet','Racing shorts','Spikes','Warm-up shoes','Extra socks','Towel','Rain jacket','Dry shirt','Plastic bag for wet gear','Water bottle','Pre-race snack','Race bib / pins']};
+  const baseChecks=[
+    'Uniform / singlet','Racing shorts','Spikes','Warm-up shoes','Water bottle',
+    'Pre-race snack','Extra socks','Warm-up clothes','Watch','Race bib / pins'
+  ];
+
+  function addCheck(text){
+    const row=document.createElement('div');
+    row.className='check';
+
+    const cb=document.createElement('input');
+    cb.type='checkbox';
+
+    const sp=document.createElement('span');
+    sp.textContent=text;
+
+    const del=document.createElement('button');
+    del.className='delete';
+    del.textContent='×';
+    del.addEventListener('click',()=>row.remove());
+
+    row.append(cb,sp,del);
+    q('#checkList').appendChild(row);
+  }
+
+  baseChecks.forEach(addCheck);
+  qa('.checklistTemplate').forEach(btn=>btn.addEventListener('click',()=>{q('#checkList').innerHTML='';checklistTemplates[btn.dataset.template].forEach(addCheck);q('#checkMsg').textContent=btn.textContent+' template loaded.';}));
+
+  q('#addCheck').addEventListener('click',()=>{
+    const v=q('#checkItem').value.trim();
+    if(!v){q('#checkMsg').textContent='Type an item.';return;}
+
+    addCheck(v);
+    q('#checkItem').value='';
+    q('#checkMsg').textContent='Added.';
+  });
+
+
+  function splitSegmentSeconds(cumulative, finalSec, distance, spacing){
+    const segments=[];
+    let prevTime=0, prevDistance=0;
+    cumulative.forEach(x=>{
+      segments.push({start:prevDistance,end:x.mark,distance:x.mark-prevDistance,time:x.sec-prevTime});
+      prevTime=x.sec; prevDistance=x.mark;
+    });
+    if(prevDistance < distance){
+      segments.push({start:prevDistance,end:distance,distance:distance-prevDistance,time:finalSec-prevTime});
+    }
+    return segments;
+  }
+
+  function buildSplitInputs(){
+    const distance=+q('#splitEvent').value;
+    const spacing=+q('#splitSpacing').value;
+    const wrap=q('#splitCheckpointInputs');
+    wrap.innerHTML='';
+    for(let mark=spacing; mark<distance; mark+=spacing){
+      const div=document.createElement('div');
+      div.className='splitCheckpoint';
+      div.innerHTML='<label>'+mark+'m cumulative</label><input class="checkpointInput" data-mark="'+mark+'" placeholder="'+(mark>=400?'Example: 1:03.0':'Example: 30.8')+'" />';
+      wrap.appendChild(div);
+    }
+    if(!wrap.children.length){
+      wrap.innerHTML='<div class="helper">No intermediate checkpoint is needed at this spacing.</div>';
+    }
+  }
+
+  q('#splitEvent').addEventListener('change',buildSplitInputs);
+  q('#splitSpacing').addEventListener('change',buildSplitInputs);
+  buildSplitInputs();
+
+  q('#analyzeSplitsBtn').addEventListener('click',()=>{
+    const distance=+q('#splitEvent').value;
+    const spacing=+q('#splitSpacing').value;
+    const finalParsed=parse(q('#splitFinal').value);
+    if(!finalParsed.ok){q('#splitMsg').textContent=finalParsed.msg;return;}
+
+    const checkpoints=[];
+    let error='';
+    qa('#splitCheckpointInputs .checkpointInput').forEach(input=>{
+      if(!input.value.trim()) return;
+      const p=parse(input.value);
+      if(!p.ok){error='Check the format for the '+input.dataset.mark+'m split.';return;}
+      checkpoints.push({mark:+input.dataset.mark,sec:p.sec});
+    });
+    if(error){q('#splitMsg').textContent=error;return;}
+    checkpoints.sort((a,b)=>a.mark-b.mark);
+
+    let last=0;
+    for(const cp of checkpoints){
+      if(cp.sec<=last || cp.sec>=finalParsed.sec){
+        q('#splitMsg').textContent='Checkpoint times must increase and stay below the final time.';
+        return;
+      }
+      last=cp.sec;
+    }
+
+    const segments=splitSegmentSeconds(checkpoints,finalParsed.sec,distance,spacing);
+    const normalized=segments.map(s=>({...s, pacePer100:s.time/s.distance*100}));
+    const avg=finalParsed.sec/distance*100;
+    const fastest=Math.min(...normalized.map(s=>s.pacePer100));
+    const slowest=Math.max(...normalized.map(s=>s.pacePer100));
+    const first=normalized[0]?.pacePer100||avg;
+    const lastP=normalized[normalized.length-1]?.pacePer100||avg;
+    const fade=(lastP/first-1)*100;
+
+    let execution='Very even';
+    if(fade>10) execution='Large late-race fade';
+    else if(fade>5) execution='Noticeable positive split / fade';
+    else if(fade>2) execution='Slight positive split';
+    else if(fade<-4) execution='Strong negative split / late finish';
+    else if(fade<-1) execution='Slight negative split';
+
+    q('#splitMsg').textContent='';
+    q('#splitAnalysisOut').innerHTML =
+      '<div class="featureStats">'+
+        '<div class="featureStat"><small>Execution</small><strong style="font-size:clamp(15px,1vw,21px)">'+execution+'</strong></div>'+
+        '<div class="featureStat"><small>Late vs Early Pace</small><strong class="orangeText">'+(fade>=0?'+':'')+fade.toFixed(1)+'%</strong></div>'+
+        '<div class="featureStat"><small>Pace Spread</small><strong>'+((slowest-fastest).toFixed(2))+'s/100</strong></div>'+
+      '</div>'+
+      '<div style="margin-top:14px">'+normalized.map((s,i)=>{
+        const rel=(s.pacePer100/avg-1)*100;
+        return '<div class="splitAnalysisRow"><strong>'+s.start+'–'+s.end+'m</strong><div class="track"><span style="width:'+Math.max(15,Math.min(100,70-rel*5))+'%"></span></div><span style="text-align:right">'+s.time.toFixed(1)+'s</span></div>';
+      }).join('')+'</div>'+
+      '<div class="workCard" style="margin-top:12px"><strong>SplitLab note</strong><div class="meta">'+
+      (fade>5?'You slowed substantially in the final portion. Compare whether the opening segment was too aggressive with your goal pacing.'
+       :fade<-2?'You finished substantially faster than you started. That can indicate a controlled race, or that more pace may have been available earlier.'
+       :'Your early and late segment pace were relatively close, suggesting fairly even execution.')+
+      '</div></div>';
+  });
+
+
+  q('#calcWorkoutBtn').addEventListener('click',()=>{
+    const event=+q('#calcEvent').value,pr=prs[event],rep=+q('#calcRepDistance').value,purpose=q('#calcPurpose').value;
+    if(!pr){q('#calcMsg').textContent='Save a PR for '+event+'m first.';return;}
+    if(!Number.isFinite(rep)||rep<=0){q('#calcMsg').textContent='Enter a valid rep distance.';return;}
+    q('#calcMsg').textContent='';
+    const racePacePerM=pr/event;
+    const multipliers={easy:1.32,threshold:1.18,vo2:1.08,speed:.98,race:1.00};
+    const target=racePacePerM*rep*multipliers[purpose];
+    const range=purpose==='speed'?1.5:purpose==='race'?2:3;
+    const rests={
+      easy:'45–75 sec',
+      threshold:'45–90 sec',
+      vo2:'90 sec–2:30',
+      speed:'2:30–4:00',
+      race:'1:30–3:00'
+    };
+    q('#calcOut').innerHTML='<div class="featureStats">'+
+      '<div class="featureStat"><small>Target Rep</small><strong class="orangeText">'+fmt(target)+'</strong></div>'+
+      '<div class="featureStat"><small>Suggested Range</small><strong>'+fmt(Math.max(1,target-range))+'–'+fmt(target+range)+'</strong></div>'+
+      '<div class="featureStat"><small>Recovery</small><strong style="font-size:clamp(14px,.9vw,19px)">'+rests[purpose]+'</strong></div>'+
+      '</div><div class="helper" style="margin-top:10px">Prototype workout targets are derived from your saved PR pace and workout purpose. They are not a substitute for an individualized training plan.</div>';
+  });
+
+  q('#analyticsBtn').addEventListener('click',()=>{
+    const m=fit();
+    const r=recent7();
+    const load=r.reduce((a,w)=>a+w.minutes*w.rpe,0);
+
+    if(!m&&!workouts.length){
+      q('#analyticsMsg').textContent='Add PRs or workouts first.';
+      return;
+    }
+
+    q('#analyticsMsg').textContent='';
+    let h='';
+
+    if(m){
+      learnedRiegelExponent = m.k;
+      const type=m.k<1.045?'distance-focused':m.k>1.075?'sprint-focused':'balanced';
+      h+='<div class="workCard"><strong>PR profile: '+type+'</strong><div class="meta">Personalized Riegel exponent: '+m.k.toFixed(3)+'</div><div class="meta" style="color:#ff7040">Race Converter now uses '+m.k.toFixed(3)+' instead of the default 1.060.</div></div>';
+    }
+
+    if(workouts.length){
+      h+='<div class="workCard"><strong>7-day training load: '+Math.round(load)+'</strong><div class="meta">'+r.length+' sessions in the last 7 days</div></div>';
+      const rec=recoveryMetrics();
+      h+='<div class="workCard"><strong>Recovery Score: '+rec.score+'/100 · '+rec.status+'</strong><div class="meta">Based on recent load, hard days and rest days.</div></div>';
+    }
+    const learning=predictionLearningFactor();
+    if(learning.count){
+      h+='<div class="workCard"><strong>Prediction learning: '+learning.factor.toFixed(3)+'×</strong><div class="meta">Learned from '+learning.count+' predicted-vs-actual race'+(learning.count===1?'':'s')+'. Average error '+(learning.avgError>=0?'+':'')+learning.avgError.toFixed(1)+' sec.</div></div>';
+    }
+
+    q('#analyticsOut').innerHTML=h;
+  });
+
+
+  function datePartsUTC(v){
+    const [y,m,d]=v.split('-').map(Number);
+    return Date.UTC(y,m-1,d);
+  }
+
+  function renderProgress(){
+    q('#progressRaceCount').textContent=races.length;
+    q('#progressWorkoutCount').textContent=workouts.length;
+    q('#progressMiles').textContent=workouts.reduce((a,w)=>a+w.miles,0).toFixed(1);
+    const metric=q('#progressMetric').value;
+    let data=[];
+    if(metric==='races'){
+      const event=+q('#progressEvent').value;
+      data=races.filter(r=>r.event===event).map(r=>({label:r.date.slice(5),value:r.actual,display:fmt(r.actual)}));
+      if(data.length>1){
+        const max=Math.max(...data.map(x=>x.value)),min=Math.min(...data.map(x=>x.value));
+        data=data.map(x=>({...x,height: max===min?70:25+75*(max-x.value)/(max-min)}));
+      }else data=data.map(x=>({...x,height:65}));
+    } else if(metric==='mileage'){
+      data=workouts.slice(-12).map(w=>({label:w.date.slice(5),value:w.miles,display:w.miles.toFixed(1)+'mi'}));
+      const max=Math.max(1,...data.map(x=>x.value)); data=data.map(x=>({...x,height:Math.max(8,100*x.value/max)}));
+    } else {
+      data=workouts.slice(-12).map(w=>({label:w.date.slice(5),value:w.minutes*w.rpe,display:Math.round(w.minutes*w.rpe)}));
+      const max=Math.max(1,...data.map(x=>x.value)); data=data.map(x=>({...x,height:Math.max(8,100*x.value/max)}));
+    }
+    q('#progressChart').innerHTML=data.length
+      ?'<div class="simpleChart">'+data.map(x=>'<div class="chartCol"><div class="chartValue">'+x.display+'</div><div class="chartBar" style="height:'+x.height+'%"></div><div class="chartLabel">'+x.label+'</div></div>').join('')+'</div>'
+      :'<div class="subtitle">Not enough data for this chart yet.</div>';
+  }
+  q('#renderProgressBtn').addEventListener('click',renderProgress);
+
+
+  function getUpcomingMeets(){return meets.filter(m=>m.date>=nowIso()).sort((a,b)=>a.date.localeCompare(b.date));}
+  function updateRaceDayMeetOptions(){const u=getUpcomingMeets();q('#raceDayMeet').innerHTML='<option value="">No meet selected</option>'+u.map(m=>'<option value="'+meets.indexOf(m)+'">'+m.date+' · '+m.name+'</option>').join('');}
+  function renderDashboardNextMeet(){const u=getUpcomingMeets();if(!u.length){q('#dashboardNextMeet').innerHTML='<div class="subtitle">No upcoming meets scheduled.</div>';return;}const m=u[0],diff=Math.ceil((datePartsUTC(m.date)-datePartsUTC(nowIso()))/86400000);q('#dashboardNextMeet').innerHTML='<div class="dashMeetCard"><strong>'+m.name+'</strong><div class="dashMeetCountdown">'+(diff===0?'TODAY':diff+' DAYS')+'</div><div class="meta">'+m.date+(m.location?' · '+m.location:'')+(m.events?' · '+m.events:'')+'</div></div>'; }
+  function renderMeets(){
+    const todayStr=nowIso();
+    meets.sort((a,b)=>a.date.localeCompare(b.date));
+    q('#meetList').innerHTML=meets.length?meets.map((m,i)=>{
+      const diff=Math.ceil((datePartsUTC(m.date)-datePartsUTC(todayStr))/86400000);
+      const parts=m.date.split('-');
+      const dt=new Date(Date.UTC(+parts[0],+parts[1]-1,+parts[2]));
+      const mon=dt.toLocaleDateString([], {month:'short',timeZone:'UTC'}).toUpperCase();
+      return '<div class="meetCard"><div class="meetDate"><small>'+mon+'</small><strong>'+parts[2]+'</strong></div>'+
+      '<div><strong>'+m.name+'</strong><div class="meta">'+(m.location||'Location TBD')+(m.events?' · '+m.events:'')+'</div></div>'+
+      '<div class="countdown">'+(diff<0?'Past':diff===0?'Today':diff+' days')+'</div></div>';
+    }).join(''):'<div class="subtitle">No upcoming meets.</div>';
+    renderDashboardNextMeet();updateRaceDayMeetOptions();
+  }
+  q('#addMeetBtn').addEventListener('click',()=>{
+    const name=q('#meetName').value.trim(),date=q('#meetDateInput').value;
+    if(!name||!date){q('#meetMsg').textContent='Add a meet name and date.';return;}
+    meets.push({name,date,location:q('#meetLocation').value.trim(),events:q('#meetEvents').value.trim()});
+    q('#meetName').value=q('#meetLocation').value=q('#meetEvents').value='';
+    q('#meetMsg').textContent='Meet added.';
+    renderMeets();
+  });
+
+
+  function renderDistribution(){
+    const days=+q('#distributionWindow').value;
+    const n=new Date(); const start=new Date(n); start.setDate(n.getDate()-(days-1));
+    const subset=workouts.filter(w=>new Date(w.date+'T12:00:00')>=start);
+    if(!subset.length){q('#distributionOut').innerHTML='<div class="subtitle">No workouts in this window.</div>';return;}
+    const groups={Easy:0,Threshold:0,Intervals:0,Speed:0,Long:0,Race:0,Recovery:0,Other:0};
+    subset.forEach(w=>{
+      if(w.type==='Easy Run')groups.Easy++;
+      else if(w.type==='Tempo / Threshold')groups.Threshold++;
+      else if(w.type==='Intervals')groups.Intervals++;
+      else if(w.type==='Speed / Repetition')groups.Speed++;
+      else if(w.type==='Long Run')groups.Long++;
+      else if(w.type==='Race')groups.Race++;
+      else if(w.type==='Recovery Run'||w.type==='Rest Day')groups.Recovery++;
+      else groups.Other++;
+    });
+    const total=subset.length;
+    q('#distributionOut').innerHTML=Object.entries(groups).filter(([,v])=>v).map(([k,v])=>{
+      const pct=Math.round(v/total*100);
+      return '<div class="distributionRow"><strong>'+k+'</strong><div class="track"><span style="width:'+pct+'%"></span></div><span>'+pct+'%</span></div>';
+    }).join('');
+  }
+  q('#distributionBtn').addEventListener('click',renderDistribution);
+
+  function renderLoad(){
+    const r=recent7();
+    const load=r.reduce((a,w)=>a+w.minutes*w.rpe,0);
+
+    q('#loadNum').textContent=Math.round(load);
+    q('#loadGauge').style.background=
+      'conic-gradient(var(--orange) 0 '+Math.min(100,load/10)+'%,#292c30 '+Math.min(100,load/10)+'%)';
+
+    q('#loadText').textContent=
+      load===0?'No recent data.':load<300?'Light load':load<700?'Moderate load':'High load';
+
+    const d=new Date();
+    const rows=[];
+
+    for(let i=6;i>=0;i--){
+      const x=new Date(d);
+      x.setDate(d.getDate()-i);
+
+      const ds=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+      const val=workouts.filter(w=>w.date===ds).reduce((a,w)=>a+w.minutes*w.rpe,0);
+
+      const dayLabel=x.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
+      rows.push(
+        '<div class="loadDayCard"><div class="dayName">'+dayLabel+'</div><div class="track"><span style="width:'+Math.min(100,val/7)+'%"></span></div><div class="loadValue">'+Math.round(val)+'</div></div>'
+      );
+    }
+
+    q('#loadDays').innerHTML=rows.join('');
+  }
+
+
+  function recoveryMetrics(){
+    const n=new Date();
+    const last7=recent7();
+    const totalLoad=last7.reduce((a,w)=>a+w.minutes*w.rpe,0);
+    const hardDays=new Set(last7.filter(w=>w.rpe>=8 || w.type==='Race' || w.type==='Intervals' || w.type==='Speed / Repetition').map(w=>w.date)).size;
+    const restDays=new Set(last7.filter(w=>w.type==='Rest Day').map(w=>w.date)).size;
+
+    const yesterday=new Date(n);
+    yesterday.setDate(n.getDate()-1);
+    const yds=yesterday.getFullYear()+'-'+String(yesterday.getMonth()+1).padStart(2,'0')+'-'+String(yesterday.getDate()).padStart(2,'0');
+    const yesterdayLoad=workouts.filter(w=>w.date===yds).reduce((a,w)=>a+w.minutes*w.rpe,0);
+
+    let score=100;
+    score-=Math.min(38,totalLoad/22);
+    score-=Math.max(0,hardDays-2)*10;
+    score-=Math.min(18,yesterdayLoad/25);
+    score+=Math.min(12,restDays*6);
+    score=Math.max(20,Math.min(100,Math.round(score)));
+
+    let status='Ready';
+    if(score<45) status='Low recovery';
+    else if(score<65) status='Recovering';
+    else if(score<82) status='Good';
+    else status='Very good';
+
+    return {score,status,totalLoad,hardDays,restDays,yesterdayLoad};
+  }
+
+  function renderRecovery(){
+    const r=recoveryMetrics();
+    q('#recoveryNum').textContent=workouts.length?r.score:'—';
+    q('#recoveryGauge').style.background=
+      'conic-gradient('+(r.score>=75?'#84c86b':r.score>=55?'#e7a33c':'#ef5b2a')+' 0 '+r.score+'%,#292c30 '+r.score+'%)';
+    q('#recoveryStatus').textContent=workouts.length?r.status:'Not enough data';
+    q('#recoveryAdvice').textContent=!workouts.length
+      ?'Log workouts, RPE, and rest days to estimate recovery.'
+      :r.score<45?'Recent workload is high in this simple model. An easier day may be worth considering.'
+      :r.score<65?'You have accumulated meaningful training stress. Recovery context matters before another hard session.'
+      :r.score<82?'Recent load looks manageable in this simple model.'
+      :'Recent training stress is relatively low and/or includes useful recovery days.';
+
+    q('#recoveryFactors').innerHTML =
+      '<div class="featureStats">'+
+      '<div class="featureStat"><small>7-Day Load</small><strong>'+Math.round(r.totalLoad)+'</strong></div>'+
+      '<div class="featureStat"><small>Hard Days</small><strong>'+r.hardDays+'</strong></div>'+
+      '<div class="featureStat"><small>Rest Days</small><strong>'+r.restDays+'</strong></div>'+
+      '</div>'+
+      '<div class="list" style="margin-top:12px"><strong>Yesterday load: '+Math.round(r.yesterdayLoad)+'</strong><div class="meta">Recovery Score v1 is based only on training-log data. Sleep, soreness and heart-rate data are not included yet.</div></div>';
+  }
+
+  q('#raceDayMeet').addEventListener('change',()=>{if(q('#raceDayMeet').value==='')return;const m=meets[+q('#raceDayMeet').value];if(!m)return;const mt=(m.events||'').match(/\b(100|200|400|800|1500|1600|3000|3200)m?\b/);if(mt)q('#raceDayEvent').value=mt[1];q('#raceDayMsg').textContent='Loaded '+m.name+' · '+m.date;});
+  q('#buildRaceDay').addEventListener('click',()=>{
+    const p=parse(q('#raceDayTime').value);
+    if(!p.ok){q('#raceDayMsg').textContent=p.msg;return;}
+
+    q('#raceDayMsg').textContent='Plan built.';
+
+    q('#raceDayOut').innerHTML=
+      '<div class="workCard"><strong>'+q('#raceDayEvent').selectedOptions[0].textContent+' · Goal '+fmt(p.sec)+'</strong><div class="meta">Strategy: '+q('#raceDayStrategy').value+'</div></div>'+
+      '<div class="workCard"><strong>Warm-up</strong><div class="meta">Easy jog → drills → strides → stay warm</div></div>'+
+      '<div class="workCard"><strong>Final cue</strong><div class="meta">Commit to the plan, then compete.</div></div>';
+  });
+
+  q('#saveProfile').addEventListener('click',()=>{
+    const name=q('#profileName').value.trim()||'Athlete';
+    q('#profileMsg').textContent='Profile saved for this session.';
+    titles.dashboard='Welcome back, '+name+'.';
+
+    if(q('#dashboard').classList.contains('active'))
+      q('#pageTitle').textContent=titles.dashboard;
+  });
+
+  renderGoals();
+  renderRaces();
+  renderMeets();
+  renderSeasonBests();
+  renderAchievements();
+  renderDashboardNextMeet();
+  updateRaceDayMeetOptions();
+  renderAccuracy();
+  updateCompareOptions();
+  refresh();
+  renderCalendar();
+})();
+</script>
+
+</body>
+</html>
