@@ -1,0 +1,36 @@
+# Adapt Version 1
+
+## Run
+Run `npm start`, then open http://127.0.0.1:8765. Node.js 22.9+; no packages to install. Stop the running server before starting another copy. `Start Adapt.cmd` does the same thing.
+
+Saves on this computer only for now
+
+## AI and private settings
+The AI key comes only from `getKey()` in `minddo-key.cjs`. MindDo settings stay in ignored `.env`. The verified model is **gpt-5.6-luna**. `ai-coach.cjs` sends the AI instructions from BRIEF.md with every question. AI runs only when the user sends a question; Thinking… and a disabled button prevent double submits. New chat cancels the current request. The key is cached until expiry; an invalid key gets one refresh/retry. MindDo error.message is shown; error.fix is logged on the server. Keys and tokens are never sent to the page or printed.
+
+## Done and how to check
+- Nutrition: Nutrition → Log food → enter package nutrients and servings → Save. Totals update; reload to check persistence. USDA search uses the existing USDA_API_KEY. Unknown nutrients cannot be silently logged as zero. Fictional starter meals are clearly marked and excluded from AI context.
+- Garmin: personal API connector and consent-based manual sync implemented. Add GARMIN_PERSONAL_API_KEY to .env locally and restart. Follow https://developer.garmin.com/gc-developer-program/personal/personal-api/ . Heart rate, stress, and Body Battery stay blank when unavailable. Never paste Garmin credentials in chat. Real-watch verification is pending because no Garmin key is configured; mocked response mapping passed. This personal connector is not a multi-user Garmin app.
+- AI coach: real Luna calls tested with synthetic meal, child dieting, and exercise-pain questions. Open AI coach, consent, type a question, and Send. Optional preference/food sharing is off by default; Garmin data is never sent. Chat stays in page memory. No guarantee of perfect medical correctness.
+- Safety: sourced movement options, ingredient/allergen notes, no calorie targets or body shaming, explicit sharing consent, no invented watch readings. Source: https://www.nhs.uk/live-well/exercise/sitting-exercises/ . NHS guidance does not mean these options fit every disability or child.
+- Movement: choose My needs → Movement → View instructions → save an option or log a completed attempt. Preferences and choices survive reload.
+- Saving: all active localStorage access is in storage.js. Earlier Adapt meals are imported without modifying the old journal. Export and clear controls are available. Storage failures warn rather than claiming a successful save. Browser storage is unencrypted; use a private device.
+
+## Verification
+`npm test` passed: storage save/reload, legacy import, corrupt-storage protection, AI consent/instructions, hidden keys, missing food nutrients, Garmin field mapping, private routes, and cross-origin rejection. Live AI tests passed through MindDo with gpt-5.6-luna, including a request through the running local server. Live USDA search returned 15 results. The local home page returned HTTP 200. An in-app preview was requested; browser interaction remains unverified. Browser visual/click testing was blocked when Computer Use could not verify Chrome's current URL; no visual QA pass is claimed. Real Garmin sync and assistive-technology testing remain pending.
+
+## Short video path
+1. Show the clearly labeled sample journal, then log a fictional package label and reload.
+2. Select no-grip needs; save an NHS movement option.
+3. Ask the coach about a no-chop meal with consent; show Thinking… and its answer.
+4. Show Garmin honestly as not connected until the personal setup is completed.
+
+## Maybe Later
+- Categorize muscle groups for different exercise.
+- Have a retention mechanic like a daily streak to keep users coming back to your website.
+- Have prefilled prompts that the users can select when talking to the AI.
+
+## Next
+Test with real consenting users and replace fictional interview examples with actual findings. Review with a qualified health professional before use as health guidance. Finish Garmin setup and real-watch testing. Check keyboard, screen-reader, and mobile use. A multi-user database and production privacy/security design come later. Competition dates in BRIEF.md are user-provided, not independently verified.
+
+The active app uses index.html, app.js, styles.css, storage.js, and server-v1.cjs. Earlier prototype files are preserved but are not served by Version 1.

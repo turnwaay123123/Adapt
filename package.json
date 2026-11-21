@@ -1,0 +1,11 @@
+{
+  "name": "adapt-health",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server-v1.cjs",
+    "test": "node verify-v1.cjs"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}
