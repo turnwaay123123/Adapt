@@ -41,4 +41,7 @@ The active app uses index.html, app.js, styles.css, storage.js, and server-v1.cj
 - Production uses the existing sensitive KEYGEN_URL and KEYGEN_TOKEN settings and gets the AI key only through getKey(). USDA_API_KEY was copied into a sensitive server-side Vercel setting. No Garmin personal credential is uploaded.
 - Hosted Garmin returns an explicit 503 setup message: per-user sign-in is required before watch data can safely be offered on a public site. Local personal sync remains available.
 - Method, origin, content-type, request-size and best-effort per-instance request limits are enforced. Configure Vercel Firewall limits for broader public use; in-memory limits are not a distributed quota.
-- Verification: Version 1 checks and all seven Vercel function tests passed; production testing follows deployment. GitHub reports the repository is already public. Its history passed the credential scan.
+- Verification: Version 1 checks and all seven Vercel function tests passed; production testing passed after deployment. GitHub reports the repository is already public. Its history passed the credential scan.
+
+### Verified production results
+At https://adapt-virid.vercel.app, the deployed API fix (075f0fa) returned HTTP 200 for status, library, a real gpt-5.6-luna coach answer, USDA search (15 results), and food detail. Hosted Garmin returned the intended HTTP 503 JSON setup message, not 404. Requests for .env, minddo-key.cjs, ai-coach.cjs, and BRIEF.md returned 404. The repository is publicly accessible at https://github.com/turnwaay123123/Adapt . No private keys were included in Git or public assets.
