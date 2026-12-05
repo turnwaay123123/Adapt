@@ -8,7 +8,7 @@ const {syncGarmin,configured:garminConfigured}=require('./garmin-api.cjs');
 const {isConfigured,redact}=require('./minddo-key.cjs');
 const library=require('./wellness-library.cjs');
 const fail=(status,message)=>Object.assign(new Error(message),{status});
-const files={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/styles.css':'styles.css','/storage.js':'storage.js'};
+const files={'/':'index.html','/index.html':'index.html','/daily.js':'daily.js','/app.js':'app.js','/styles.css':'styles.css','/storage.js':'storage.js'};
 function createServer({fetcher=fetch}={}){
   let active=0;const recent=[];
   return http.createServer(async(req,res)=>{

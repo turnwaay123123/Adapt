@@ -55,7 +55,7 @@ async function main(){
   assert.deepEqual([r.data.restingHeartRate,r.data.stress,r.data.bodyBattery],[65,25,72]);
   assert(!JSON.stringify(r.data).includes('visitor'));
   const config=JSON.parse(fs.readFileSync('vercel.json'));assert.equal(config.outputDirectory,'public');assert.equal(config.functions['api/**/*.js'].includeFiles,'BRIEF.md');
-  require('./build.cjs');assert.deepEqual(fs.readdirSync('public').sort(),['app.js','index.html','storage.js','styles.css']);
+  require('./build.cjs');assert.deepEqual(fs.readdirSync('public').sort(),['app.js','daily.js','index.html','storage.js','styles.css']);
   console.log('Vercel tests passed: all 7 function exports, cached MindDo key, coach, food routes, host/origin handling, malformed/large requests, private Garmin isolation, and public asset allowlist.');
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;}).finally(()=>{process.env=old;});
