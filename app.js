@@ -54,6 +54,7 @@ $('#text-size').addEventListener('input',event=>{
 });
 $('#text-size').addEventListener('change',save);
 $('#welcome').addEventListener('close',()=>{
+  if($('#welcome').returnValue==='guide'){openSiteGuide();return;}
   if($('#welcome').returnValue==='create'){
     navigate('profile');
     $('#daily-profile select').focus();
@@ -210,4 +211,47 @@ document.addEventListener('submit',async e=>{
   }catch(err){if(f.isConnected){f.querySelector('[role="alert"]').textContent=err.message;
     f.insertAdjacentHTML('beforeend','<section class="routine-alternatives"><h3>Matching library exercises</h3>'+routineSteps(matches.map(m=>m.id))+'</section>');
     button.disabled=false;button.textContent='Generate routine';}}
+});
+
+const guideStops=[
+  {page:'home',title:'Find an idea for today',copy:'Start on Home with what feels doable right now.',steps:['Under “What works for me today?”, choose a meal or movement and any needs that apply.','Choose “Find my idea”. For a meal, use a swap beside a difficult step, then “Use this again” to save your version.']},
+  {page:'nutrition',title:'Log the portion you ate',copy:'Nutrition keeps your food journal and daily totals.',steps:['Choose “Log food” and enter a package label or search USDA.','Check the serving size and amount before saving. For a saved recipe, open it on Home to log your usual portion or change it.']},
+  {page:'movement',title:'Choose an exercise',copy:'Each exercise lists its position, grip needs and setup.',steps:['Open “View instructions” to read the steps. Log an exercise after you try it.','For a routine, choose “＋ AI routine”, pick your preferences and confirm what you want to send.']},
+  {page:'calendar',title:'See what you did',copy:'Calendar brings your meals, movement and check-ins together by day.',steps:['Select a date to see its entries. Use the arrows to change months.','If you logged something by mistake, choose “Remove” beside that entry.']},
+  {page:'coach',title:'Ask the AI coach',copy:'Ask a food or movement question in your own words.',steps:['Open “Choose what to share” if you want the coach to use your preferences or journal.','Review the sharing summary, enter your question, and select “Send” when ready.']},
+  {page:'preferences',title:'Set your everyday needs',copy:'My needs saves the choices you use most often.',steps:['Choose the movement position, grip and meal preparation that suit you. Select “Save my needs”.','Use the Text size slider at the top of any page to make the site easier to read.']},
+  {page:'profile',title:'Make the space yours',copy:'A profile is optional and stays in this browser.',steps:['In My profile, choose a focus and add a nickname if you like.','After creating a profile, you can edit optional details. Reopen “Site guide” anytime to revisit these steps.']}
+];
+let guideIndex=0;
+function showGuideStop(){
+  const stop=guideStops[guideIndex];
+  $('#guide-count').textContent='Site guide · '+(guideIndex+1)+' of '+guideStops.length;
+  $('#guide-title').textContent=stop.title;
+  $('#guide-copy').textContent=stop.copy;
+  $('#guide-actions').replaceChildren(...stop.steps.map(text=>{
+    const item=document.createElement('li');item.textContent=text;return item;
+  }));
+  $('#guide-visit').textContent='Open '+pageNames[stop.page];
+  $('#guide-back').disabled=guideIndex===0;
+  $('#guide-next').textContent=guideIndex===guideStops.length-1?'Finish guide':'Next';
+  $('#guide-title').focus();
+}
+function openSiteGuide(){
+  $('#guide').showModal();showGuideStop();
+}
+$('#site-guide').addEventListener('click',openSiteGuide);
+$('#guide-close').addEventListener('click',()=>$('#guide').close());
+$('#guide-back').addEventListener('click',()=>{guideIndex--;showGuideStop();});
+$('#guide-next').addEventListener('click',()=>{
+  if(guideIndex===guideStops.length-1){guideIndex=0;$('#guide').close();return;}
+  guideIndex++;showGuideStop();
+});
+$('#guide-visit').addEventListener('click',()=>$('#guide').close('visit'));
+$('#guide').addEventListener('close',()=>{
+  const visit=$('#guide').returnValue==='visit';
+  $('#guide').returnValue='';
+  if(visit){
+    const destination=guideStops[guideIndex].page;
+    if(destination!==page)navigate(destination);else $('#main').focus();
+  }else $('#site-guide').focus();
 });

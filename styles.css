@@ -63,3 +63,11 @@ summary:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .workout-grid .card>p{flex:1}
 .day small{font-size:.6rem;line-height:1.2}
 @media(max-width:700px){.home-grid,.home-grid>.stack,.columns>.stack,.workout-grid>*{min-width:0}.calendar-grid{gap:1px}.day{font-size:.86rem}.home-grid>.card{padding:16px}.topbar .scale-control{max-width:100%}.inline{flex-wrap:wrap}}
+
+.guide-link{margin-left:auto;margin-right:12px}
+#guide-count{color:var(--green)}
+#guide .row{margin-bottom:12px}
+#guide h2{margin-right:0}
+#guide-actions{margin-bottom:18px}
+.guide-controls{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+@media(max-width:700px){.guide-link{margin-right:0}}
