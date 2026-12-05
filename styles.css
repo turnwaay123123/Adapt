@@ -41,3 +41,25 @@ main{align-self:start;margin-top:0}
   .card{overflow-wrap:anywhere}
   .intro .primary{white-space:normal}
 }
+
+/* Keep the next action visible and details available on demand. */
+.sidebar nav{margin-top:20px}
+.home-hero{padding:clamp(20px,3vw,38px);margin:22px 0 18px}
+.home-hero h1{font-size:clamp(2rem,3.3vw,3.25rem)}
+.home-hero blockquote{margin-top:10px}
+.activity-list{list-style:none;margin:0;padding:0}
+.activity-list li{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--line)}
+.activity-list li:last-child{border-bottom:0}
+.activity-list li small{color:var(--green);font-weight:600}
+.activity-list .text-button{justify-self:start}
+details summary{cursor:pointer;padding-block:10px}
+summary:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.ingredient-row{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:12px;min-width:0}
+.ingredient-row legend{color:var(--green);padding:0 4px}
+.item-tools{display:flex;gap:12px;flex-wrap:wrap}
+.recipe-preview,.portion-preview,#sharing-preview{margin:12px 0;color:var(--muted);overflow-wrap:anywhere}
+.sharing-options{margin:12px 0}.sharing-options label{margin:8px 0}
+.workout-grid .card{display:flex;flex-direction:column;align-items:flex-start}
+.workout-grid .card>p{flex:1}
+.day small{font-size:.6rem;line-height:1.2}
+@media(max-width:700px){.home-grid,.home-grid>.stack,.columns>.stack,.workout-grid>*{min-width:0}.calendar-grid{gap:1px}.day{font-size:.86rem}.home-grid>.card{padding:16px}.topbar .scale-control{max-width:100%}.inline{flex-wrap:wrap}}

@@ -40,4 +40,6 @@ addMove('side-step','Sideways walking',standing,free,'balance','Stand near a wal
 addMove('heel-toe','Heel-to-toe walk',standing,free,'balance','Use a clear path alongside a wall for fingertip support.',['Set one heel just ahead of the toes of your other foot.','Look ahead and alternate feet, pausing if you feel unsteady.']);
 addMove('stand','Sit to stand','Mixed',free,'strength',chair,['Sit near the front with feet hip-width apart and lean forward slightly.','Rise slowly using your legs. Look ahead and lower yourself back onto the chair.']);
 
+const upperBody=new Set(['neck','chest','roll','twist']);
+for(const move of moves)move.focus=upperBody.has(move.id)?'Upper body':move.id==='side-bend'?'Trunk':'Lower body';
 module.exports={moves,meals,safety};

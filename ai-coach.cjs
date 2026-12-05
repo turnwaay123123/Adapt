@@ -32,8 +32,8 @@ async function makeRoutine(body,fetcher=fetch){
   if(consent!==true || !['Mixed','Standing','Seated'].includes(position) ||
      !['No gripping','Gripping is okay'].includes(grip) ||
      !['Variety','Upper body','Lower body'].includes(focus))throw fail(400,'Choose your movement preferences and agree to generate a routine.');
-  const choices=moves.filter(m=>(position==='Mixed'||m.position===position)&&(grip!=='No gripping'||m.grip===grip));
-  if(!choices.length)throw fail(400,'No exercises match these preferences.');
+  const choices=moves.filter(m=>(position==='Mixed'||m.position===position)&&(grip!=='No gripping'||m.grip===grip)&&(focus==='Variety'||m.focus===focus));
+  if(!choices.length)throw fail(422,'No '+focus.toLowerCase()+' exercise matches '+position.toLowerCase()+' movement with '+grip.toLowerCase()+'. Change a choice to see other options.');
   const ids=choices.map(m=>m.id);
   const response=await openAIRequest('https://api.openai.com/v1/responses',{
     method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(55000),

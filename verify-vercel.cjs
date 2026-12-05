@@ -42,6 +42,7 @@ async function main(){
   r=await invoke('/api/routine',{body:routine});assert.equal(r.statusCode,200);assert.deepEqual(r.data.ids,['knees','foot']);
   assert.equal((await invoke('/api/routine',{body:{...routine,consent:false}})).statusCode,400);
   assert.equal((await invoke('/api/routine',{body:{...routine,position:'Standing'}})).statusCode,502);
+  assert.equal((await invoke('/api/routine',{body:{...routine,position:'Standing',focus:'Upper body'}})).statusCode,422);
   const config=JSON.parse(fs.readFileSync('vercel.json'));assert.equal(config.outputDirectory,'public');assert.equal(config.functions['api/**/*.js'].includeFiles,'BRIEF.md');
   require('./build.cjs');assert.deepEqual(fs.readdirSync('public').sort(),['app.js','daily.js','index.html','storage.js','styles.css']);
   console.log('Vercel tests passed: all 7 function exports, cached MindDo key, coach, food routes, host/origin handling, malformed/large requests, and public asset allowlist.');

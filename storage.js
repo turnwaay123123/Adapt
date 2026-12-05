@@ -7,7 +7,7 @@
     {id:'sample-oats',date:day(),name:'Example oat bowl',serving:'1 fictional bowl',calories:300,protein:10,carbs:45,fat:9,source:'Made-up demonstration label',sample:true},
     {id:'sample-wrap',date:day(),name:'Example lunch wrap',serving:'1 fictional wrap',calories:400,protein:20,carbs:48,fat:14,source:'Made-up demonstration label',sample:true}
   ];
-  const validMeal=m=>m&&typeof m.name==='string'&&typeof m.date==='string'&&['calories','protein','carbs','fat'].every(k=>Number.isFinite(m[k])&&m[k]>=0&&m[k]<=20000);
+  const validMeal=m=>m&&typeof m.name==='string'&&typeof m.date==='string'&&['calories','protein','carbs','fat'].every(k=>(m.recipeLabel===true&&m[k]===null)||(Number.isFinite(m[k])&&m[k]>=0&&m[k]<=20000));
   function load(){
     const raw=localStorage.getItem(key);
     if(raw){const value=JSON.parse(raw);if(value.version!==1||!Array.isArray(value.meals)||!value.meals.every(validMeal)||!Array.isArray(value.savedMoves)||!Array.isArray(value.completed)||!value.preferences)throw Error('Stored data could not be read. It has not been overwritten.');const current=empty();

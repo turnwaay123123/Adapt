@@ -50,3 +50,9 @@ First visit opens an on-device profile. Age, weight, nickname and goals are opti
 The header Text size slider changes the entire app from 100% to 200% and saves the setting in this browser. An existing larger-text preference opens at 125%. Visitors without a profile can create one from the welcome popup or choose Maybe later.
 
 Movement includes 17 source-linked exercises. The + AI routine button sends only position, grip and focus choices with consent. The server checks each returned exercise against the matching library. Saved routines open on the Movement page and each exercise can be logged on Calendar.
+
+## Usability check with intended users
+With a teacher or parent nearby, invite one or two willing participants to use a fresh browser session. Personal details are optional. Read this task without pointing out buttons: “Find a meal you could make today, change one difficult step, save it, and log half a serving.” Let the participant stop whenever they want.
+For each participant, use a nickname. Record where they paused, what they expected, whether they finished independently, and their own words with permission. Choose the obstacle that prevented completion or affected both people. Record the change and repeat the same task in a fresh session. Compare completion and pauses before and after. Participant observations and the resulting retest are pending.
+
+Optional browser regression check: with Playwright available to Node, run node verify-experience.cjs. ADAPT_BROWSER_PATH can point to an installed Chromium browser. This test uses an isolated browser with intercepted network requests, exercises all seven pages, and checks keyboard focus, accessible names and status updates at 200% text size.
