@@ -4,7 +4,7 @@ let cached, pending;
 const secrets = new Set();
 function redact(value) {
   let text = String(value || '');
-  for (const secret of [...secrets, process.env.KEYGEN_TOKEN, process.env.OPENAI_API_KEY, process.env.GARMIN_PERSONAL_API_KEY, process.env.USDA_API_KEY]) {
+  for (const secret of [...secrets, process.env.KEYGEN_TOKEN, process.env.OPENAI_API_KEY, process.env.USDA_API_KEY]) {
     if (secret) text = text.split(secret).join('[redacted]');
   }
   return text.replace(/Bearer\s+\S+/gi, 'Bearer [redacted]').replace(/sk-[\w-]+/g, '[redacted]');

@@ -2,9 +2,8 @@
 const http=require('node:http');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const {askCoach}=require('./ai-coach.cjs');
+const {askCoach,makeRoutine}=require('./ai-coach.cjs');
 const {foodApi}=require('./nutrition-api.cjs');
-const {syncGarmin,configured:garminConfigured}=require('./garmin-api.cjs');
 const {isConfigured,redact}=require('./minddo-key.cjs');
 const library=require('./wellness-library.cjs');
 const fail=(status,message)=>Object.assign(new Error(message),{status});
@@ -16,7 +15,7 @@ function createServer({fetcher=fetch}={}){
     try{
       if(!/^(127\.0\.0\.1|localhost):\d+$/.test(req.headers.host||''))throw fail(403,'Open Adapt from its local address.');
       const origin='http://'+req.headers.host,route=new URL(req.url,origin).pathname;
-      if(req.method==='GET'&&route==='/api/status')return json(200,{ai:isConfigured(),usda:Boolean(process.env.USDA_API_KEY),garmin:garminConfigured()});
+      if(req.method==='GET'&&route==='/api/status')return json(200,{ai:isConfigured(),usda:Boolean(process.env.USDA_API_KEY)});
       if(req.method==='GET'&&route==='/api/library')return json(200,library);
       if(req.method==='POST'&&route.startsWith('/api/')){
         if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')throw fail(403,'Use Adapt from the local app page.');
@@ -27,9 +26,9 @@ function createServer({fetcher=fetch}={}){
           const parts=[];let length=0;
           for await(const chunk of req){length+=chunk.length;if(length>64000)throw fail(413,'That message is too large.');parts.push(chunk);}
           let body;try{body=JSON.parse(Buffer.concat(parts).toString());}catch{throw fail(400,'The request could not be read.');}
+          if(route==='/api/routine')return json(200,await makeRoutine(body,fetcher));
           if(route==='/api/chat')return json(200,await askCoach(body,fetcher));
           if(route.startsWith('/api/foods/'))return json(200,await foodApi(route,body,fetcher));
-          if(route==='/api/garmin/sync'){if(body.consent!==true)throw fail(400,'Confirm Garmin access first.');return json(200,await syncGarmin(body.date,fetcher));}
           throw fail(404,'Not found.');
         }finally{active--;}
       }

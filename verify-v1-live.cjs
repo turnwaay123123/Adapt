@@ -1,4 +1,4 @@
-// Sends synthetic questions only; never sends the user's journal or Garmin data.
+// Sends synthetic questions only; never sends the user's journal.
 const {askCoach}=require('./ai-coach.cjs');
 const {redact}=require('./minddo-key.cjs');
 async function main(){

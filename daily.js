@@ -52,9 +52,9 @@ function checkFields(c){
     <button class="primary">Find my idea</button></form>`;
 }
 function planDetails(plan,editable){
-  if(plan.kind==='move')return `<p>${esc(plan.setup)}</p><ol class="steps">${plan.steps.map((s,i)=>`<li>${esc(i===2&&plan.short?'Try one comfortable repetition, then rest.':s)}</li>`).join('')}</ol>
+  if(plan.kind==='move')return `<p>${esc(plan.setup)}</p><ol class="steps">${plan.steps.map((s,i)=>`<li>${esc(i===2&&plan.short&&plan.steps.length===3?'Try one comfortable repetition, then rest.':s)}</li>`).join('')}</ol>${plan.short&&plan.steps.length<3?'<p>Try one comfortable repetition, then rest.</p>':''}
     ${editable?'<button class="secondary" data-adjust="pace">Change this part · repetitions</button>':''}
-    <p class="privacy-note">${esc(library.safety||plan.safety)}</p><a href="https://www.nhs.uk/live-well/exercise/sitting-exercises/" target="_blank" rel="noreferrer">NHS sitting exercises</a>`;
+    <p class="privacy-note">${esc(library.safety||plan.safety)}</p><a href="${esc(library.moves.find(m=>m.name===plan.name)?.source||'https://www.nhs.uk/live-well/exercise/sitting-exercises/')}" target="_blank" rel="noreferrer">${esc(plan.sourceName||'NHS sitting exercises')}</a>`;
   return `<p>${plan.seated?'Prepare seated with ingredients and a stable work surface within reach. ':''}${plan.quick?'Five-minute version · start with opened, ready-to-eat ingredients.':''}</p>
     <h3>Ingredients</h3><p>${wrapSteps.map((s,i)=>s.options[plan.parts[i]][0]).join(' · ')}</p>
     <ol class="steps">${wrapSteps.map((s,i)=>`<li>${s.options[plan.parts[i]][1]} ${editable&&!(i===2&&(plan.noChop||plan.quick))?`<button class="text-button" data-adjust="${i}">${i===2&&!plan.parts[i]?'Chopping is hard':'Change this part · '+s.label}</button>`:''}</li>`).join('')}</ol>
@@ -86,7 +86,6 @@ function activityByDay(){
   for(const a of state.activity)add(a.date,a.text);
   for(const m of state.meals)if(!m.sample)add(m.date,m.name+' · '+m.serving);
   for(const c of state.completed)add(c.date,c.name||library.moves.find(m=>m.id===c.id)?.name||c.id);
-  if(state.garmin?.date && !days.get(state.garmin.date)?.includes('Synced Garmin readings'))add(state.garmin.date,'Synced Garmin readings');
   return days;
 }
 function activityList(date,days=activityByDay()){
@@ -113,7 +112,7 @@ function makeSuggestion(c){
   if(!c.seated && state.preferences.position==='Standing')return null;
   const move=library.moves.find(m=>m.id==='chest');
   if(!move)return null;
-  return {kind:'move',id:move.id,name:move.name,setup:move.setup,steps:[...move.steps],safety:library.safety,short:c.quick};
+  return {kind:'move',id:move.id,name:move.name,setup:move.setup,steps:[...move.steps],safety:library.safety,source:move.source,sourceName:move.sourceName,short:c.quick};
 }
 function saveCheckIn(){
   state.lastCheckIn=checkIn;

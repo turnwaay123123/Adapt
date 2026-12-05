@@ -23,7 +23,7 @@ Risk: answers make users feel bad about their bodies.
 Plan: use kind words and avoid body comparisons.
 ## My MVP features (build these first, in this order)
 1. track calories, protein, carbs, all macros
-2. connect to a garmin watch to track stress, heart rate, body battery, etc
+2. Create a personal movement routine from the exercise library.
 3. add a custom AI coach to give advice throughout the day.
 4. The AI gives correct, safe answers to real questions.
 5. Keep track and showcase what exercise and workouts the user can do
