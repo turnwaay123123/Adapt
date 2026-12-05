@@ -117,7 +117,7 @@ inviteProfile();
 Promise.all([fetch('/api/status').then(r=>r.json()),fetch('/api/library').then(r=>r.json())]).then(([s,l])=>{status=s;library=l;if(!['home','profile','calendar'].includes(page))render();}).catch(()=>toast('Adapt could not load its services. Check your internet connection and reload.'));
 
 function routineShelf(){
-  if(!state.routines.length)return '';
+  if(!state.routines.length||!library.moves.length)return '';
   return '<section class="card section-head routine-list"><h2>My AI routines</h2>'+state.routines.map(r=>
     '<details><summary>'+esc(r.focus)+' · '+esc(r.position)+'</summary>'+routineSteps(r.ids)+'</details>'
   ).join('')+'</section>';
