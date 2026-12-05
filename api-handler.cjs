@@ -2,6 +2,7 @@
 const {askCoach}=require('./ai-coach.cjs');
 const {foodApi}=require('./nutrition-api.cjs');
 const {isConfigured,redact}=require('./minddo-key.cjs');
+const {syncGarmin}=require('./garmin-api.cjs');
 const library=require('./wellness-library.cjs');
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 // Best-effort per-instance protection. Vercel Firewall limits should also be
@@ -50,7 +51,7 @@ function handler(route,{fetcher=fetch}={}){
     let acquired=false;
     try{
       if(req.method!==(getOnly?'GET':'POST')){res.setHeader('Allow',getOnly?'GET':'POST');throw fail(405,'This request method is not supported.');}
-      if(route==='/api/status')return send(200,{ai:isConfigured(),usda:Boolean(process.env.USDA_API_KEY),garmin:false,hosted:true});
+      if(route==='/api/status')return send(200,{ai:isConfigured(),usda:Boolean(process.env.USDA_API_KEY),garmin:true,hosted:true});
       if(route==='/api/library')return send(200,library);
       if(!sameOrigin(req))throw fail(403,'Send this request from the Adapt website.');
       if(String(req.headers['content-type']).split(';')[0].trim()!=='application/json')throw fail(415,'Send JSON data.');
@@ -58,9 +59,12 @@ function handler(route,{fetcher=fetch}={}){
       allowRequest(req);active++;acquired=true;
       if(route==='/api/chat')return send(200,await askCoach(body,fetcher));
       if(route.startsWith('/api/foods/'))return send(200,await foodApi(route,body,fetcher));
-      // A single owner's personal Garmin key cannot authorize every visitor.
-      // Keep personal sync in the local server until account-based OAuth exists.
-      if(route==='/api/garmin/sync')throw fail(503,'Garmin sync on the public site needs individual Garmin sign-in. Use the local app for your personal Garmin connection.');
+      if(route==='/api/garmin/sync'){
+        if(body.consent!==true)throw fail(400,'Confirm that Adapt may fetch your readings.');
+        if(typeof body.personalKey!=='string'||!body.personalKey.trim()||body.personalKey.length>4096)throw fail(400,'Enter your own Garmin personal API key.');
+        if(typeof body.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.date))throw fail(400,'Choose a valid date.');
+        return send(200,await syncGarmin(body.date,fetcher,body.personalKey.trim()));
+      }
       throw fail(404,'Not found.');
     }catch(error){
       if(error.fix)console.error(redact(error.fix));

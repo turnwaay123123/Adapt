@@ -3,12 +3,12 @@
 const BASE='https://personal.connectapi.garmin.com';
 const configured=()=>Boolean(process.env.GARMIN_PERSONAL_API_KEY?.trim());
 const fail=message=>Object.assign(new Error(message),{status:503});
-async function syncGarmin(date,fetcher=fetch){
-  if(!configured())throw fail('Garmin is not connected. Follow the Garmin setup link, add your personal API key to .env locally, and restart Adapt.');
+async function syncGarmin(date,fetcher=fetch,personalKey=process.env.GARMIN_PERSONAL_API_KEY){
+  if(!personalKey?.trim())throw fail('Garmin is not connected. Follow the Garmin setup link, add your personal API key to .env locally, and restart Adapt.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date)))throw fail('Choose a valid date.');
   let token;
   try{
-    const r=await fetcher(BASE+'/personalapitoken-service/personal-api/personal-api-key/token',{method:'POST',headers:{Authorization:'ApiKey '+process.env.GARMIN_PERSONAL_API_KEY},redirect:'error',signal:AbortSignal.timeout(15000)});
+    const r=await fetcher(BASE+'/personalapitoken-service/personal-api/personal-api-key/token',{method:'POST',headers:{Authorization:'ApiKey '+personalKey},redirect:'error',signal:AbortSignal.timeout(15000)});
     if(!r.ok)throw Error();
     const data=await r.json();token=data.access_token||data.accessToken;
     if(typeof token!=='string'||!token)throw Error();

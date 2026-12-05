@@ -45,3 +45,5 @@ The active app uses index.html, app.js, styles.css, storage.js, and server-v1.cj
 
 ### Verified production results
 At https://adapt-virid.vercel.app, the deployed API fix (075f0fa) returned HTTP 200 for status, library, a real gpt-5.6-luna coach answer, USDA search (15 results), and food detail. Hosted Garmin returned the intended HTTP 503 JSON setup message, not 404. Requests for .env, minddo-key.cjs, ai-coach.cjs, and BRIEF.md returned 404. The repository is publicly accessible at https://github.com/turnwaay123123/Adapt . No private keys were included in Git or public assets.
+
+Hosted Garmin personal sync now uses the visitor’s own key for one consented request. Sync the watch in Garmin Connect, then open My Garmin and enter the key. Only the daily summary is saved in this browser. Garmin credentials are never added to Vercel settings.
