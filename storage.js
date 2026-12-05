@@ -2,7 +2,7 @@
   'use strict';
   const key='adapt-v1';
   const day=()=>new Date().toLocaleDateString('en-CA');
-  const empty=()=>({version:1,profile:null,plans:[],activity:[],meals:[],savedMoves:[],completed:[],preferences:{position:'Seated',grip:'No gripping',prep:'Less chopping',large:false},garmin:null});
+  const empty=()=>({version:1,profile:null,plans:[],activity:[],meals:[],savedMoves:[],completed:[],preferences:{position:'Seated',grip:'No gripping',prep:'Less chopping',textSize:100},garmin:null});
   const samples=()=>[
     {id:'sample-oats',date:day(),name:'Example oat bowl',serving:'1 fictional bowl',calories:300,protein:10,carbs:45,fat:9,source:'Made-up demonstration label',sample:true},
     {id:'sample-wrap',date:day(),name:'Example lunch wrap',serving:'1 fictional wrap',calories:400,protein:20,carbs:48,fat:14,source:'Made-up demonstration label',sample:true}

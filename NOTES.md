@@ -50,3 +50,5 @@ Hosted Garmin personal sync now uses the visitor’s own key for one consented r
 
 ## Home, profile and calendar
 First visit opens an on-device profile. Age, weight, nickname and goals are optional. Profile sharing with the AI coach is opt-in and excludes the nickname. Home offers a daily quote and a check-in for seated, no-chop and five-minute options. Save a changed recipe or movement with Use this again. Enter package-label totals for one prepared recipe once to scale saved nutrition by the portion logged. Meals without label totals can still be recorded on the calendar. Calendar counts distinct local dates and excludes sample meals. Profile and journal persist on this browser and device.
+
+The header Text size slider changes the entire app from 100% to 200% and saves the setting in this browser. An existing larger-text preference opens at 125%. Visitors without a profile can create one from the welcome popup or choose Maybe later.
