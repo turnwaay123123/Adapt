@@ -34,3 +34,11 @@ The AI key comes only from `getKey()` in `minddo-key.cjs`. MindDo settings stay 
 Test with real consenting users and replace fictional interview examples with actual findings. Review with a qualified health professional before use as health guidance. Finish Garmin setup and real-watch testing. Check keyboard, screen-reader, and mobile use. A multi-user database and production privacy/security design come later. Competition dates in BRIEF.md are user-provided, not independently verified.
 
 The active app uses index.html, app.js, styles.css, storage.js, and server-v1.cjs. Earlier prototype files are preserved but are not served by Version 1.
+
+## Vercel deployment repair — December 4, 2026
+- Each active API route now has a Vercel Node.js function in api/: chat, status, library, food search/detail/barcode, and Garmin sync. Shared request handling lives in api-handler.cjs.
+- vercel.json runs node build.cjs and publishes only the four browser assets in public/. BRIEF.md is included privately in function bundles for AI instructions. Neither .env nor server source is a static download.
+- Production uses the existing sensitive KEYGEN_URL and KEYGEN_TOKEN settings and gets the AI key only through getKey(). USDA_API_KEY was copied into a sensitive server-side Vercel setting. No Garmin personal credential is uploaded.
+- Hosted Garmin returns an explicit 503 setup message: per-user sign-in is required before watch data can safely be offered on a public site. Local personal sync remains available.
+- Method, origin, content-type, request-size and best-effort per-instance request limits are enforced. Configure Vercel Firewall limits for broader public use; in-memory limits are not a distributed quota.
+- Verification: Version 1 checks and all seven Vercel function tests passed; production testing follows deployment. GitHub reports the repository is already public. Its history passed the credential scan.

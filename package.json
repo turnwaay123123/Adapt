@@ -3,9 +3,10 @@
   "private": true,
   "scripts": {
     "start": "node --env-file-if-exists=.env server-v1.cjs",
-    "test": "node verify-v1.cjs"
+    "test": "node verify-v1.cjs && node verify-vercel.cjs",
+    "build": "node build.cjs"
   },
   "engines": {
-    "node": ">=22.9"
+    "node": "22.x"
   }
 }

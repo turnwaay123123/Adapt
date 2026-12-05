@@ -16,7 +16,7 @@ function isConfigured() {
   return ['KEYGEN_URL','KEYGEN_TOKEN'].every(k => process.env[k] && process.env[k] !== 'paste-here');
 }
 async function getKey(fetcher = fetch) {
-  if (!isConfigured()) throw failure('AI is not configured yet.', 'Fill in KEYGEN_URL and KEYGEN_TOKEN in .env and restart the server.');
+  if (!isConfigured()) throw failure('AI is not configured yet.', 'Set KEYGEN_URL and KEYGEN_TOKEN in the server environment (.env locally or Vercel project settings), then restart or redeploy.');
   if (cached && Date.now() < cached.expiresAt) return cached.apiKey;
   if (pending) return pending;
   pending = (async () => {
